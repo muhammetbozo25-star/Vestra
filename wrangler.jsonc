@@ -10,6 +10,13 @@
     "run_worker_first": true,
     "not_found_handling": "single-page-application"
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "vestra-db",
+      "database_id": "69efe267-ae1d-4db1-bb14-8d5402c5b10f"
+    }
+  ],
   "triggers": {
     "crons": [
       "0 6 * * 1-5",
@@ -17,5 +24,6 @@
     ]
   }
 }
+
 
     
