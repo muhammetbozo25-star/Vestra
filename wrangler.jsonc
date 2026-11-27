@@ -1,12 +1,16 @@
+
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "analiz",
+  "name": "vestra",
   "main": "src/index.js",
-  "compatibility_date": "2026-11-24",
-  "kv_namespaces": [
-    { "binding": "KV", "id": "KV_ID_BURAYA" }
-  ],
+  "compatibility_date": "2026-11-28",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  },
   "triggers": {
     "crons": ["0 6 * * 1-5", "15 15 * * 1-5"]
   }
 }
+
