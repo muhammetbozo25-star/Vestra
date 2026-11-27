@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "analiz",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-24",
+  "kv_namespaces": [
+    { "binding": "KV", "id": "KV_ID_BURAYA" }
+  ],
+  "triggers": {
+    "crons": ["0 6 * * 1-5", "15 15 * * 1-5"]
+  }
+}
