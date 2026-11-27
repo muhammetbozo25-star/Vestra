@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="VESTRA özel yatırım analiz platformu">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <title>VESTRA | Investment Intelligence</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #0b1220;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    header {
+      padding: 24px 20px;
+      border-bottom: 1px solid #263449;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand { font-size: 25px; font-weight: 800; letter-spacing: 3px; }
+    .status { color: #55d6a5; font-size: 12px; }
+    main { max-width: 900px; margin: auto; padding: 25px 18px; }
+    .hero, .panel {
+      background: #121e30;
+      border: 1px solid #263449;
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+    h1 { font-size: 27px; margin: 8px 0; }
+    h2 { font-size: 18px; }
+    p { color: #aab8ca; line-height: 1.6; }
+    label { display: block; margin: 16px 0 7px; color: #bdc9d8; }
+    input, select {
+      width: 100%;
+      padding: 14px;
+      background: #0b1220;
+      color: white;
+      border: 1px solid #35465d;
+      border-radius: 9px;
+      font-size: 16px;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 20px;
+      background: #35bd91;
+      border: 0;
+      border-radius: 9px;
+      color: #071710;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .result {
+      display: none;
+      padding: 16px;
+      margin-top: 18px;
+      background: #0b2b28;
+      border-radius: 10px;
+    }
+    .small { font-size: 12px; color: #8495aa; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">VESTRA</div>
+    <div class="status">● PRIVATE PLATFORM</div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p>PRIVATE INVESTMENT INTELLIGENCE</p>
+      <h1>Yatırım karar merkezi</h1>
+      <p>Farklı yatırım alanlarını karşılaştır, sermayeni planla ve olası getirileri senaryolarla değerlendir.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Yatırım planı</h2>
+
+      <label for="amount">Yatırım tutarı (TL)</label>
+      <input id="amount" type="number" min="1" value="750000">
+
+      <label for="rate">Yıllık getiri varsayımı (%)</label>
+      <input id="rate" type="number" step="0.1" value="25">
+
+      <label for="months">Yatırım süresi</label>
+      <select id="months">
+        <option value="3">3 ay</option>
+        <option value="6">6 ay</option>
+        <option value="12" selected>12 ay</option>
+        <option value="24">24 ay</option>
+        <option value="36">36 ay</option>
+        <option value="60">60 ay</option>
+      </select>
+
+      <button id="calculate">Getiri senaryosunu hesapla</button>
+
+      <div class="result" id="result" aria-live="polite">
+        <h2>Senaryo sonucu</h2>
+        <p id="output"></p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Yatırım kategorileri</h2>
+      <p>Borsa İstanbul · Yatırım fonları · Döviz · Altın ve değerli metaller · Gayrimenkul ve arsa</p>
+      <p class="small">Piyasa verileri henüz bağlanmadı. Bu ekrandaki hesaplama yalnızca girilen varsayımları kullanır; yatırım tavsiyesi değildir.</p>
+    </section>
+  </main>
+
+  <script>
+    document.getElementById("calculate").addEventListener("click", function () {
+      const amount = Number(document.getElementById("amount").value);
+      const rate = Number(document.getElementById("rate").value);
+      const months = Number(document.getElementById("months").value);
+
+      if (!Number.isFinite(amount) || !Number.isFinite(rate) || amount <= 0) {
+        alert("Lütfen geçerli bir yatırım tutarı ve getiri oranı girin.");
+        return;
+      }
+
+      const finalValue = amount * Math.pow(1 + rate / 100, months / 12);
+      const profit = finalValue - amount;
+
+      document.getElementById("output").textContent =
+        "Tahmini dönem sonu tutarı: " +
+        finalValue.toLocaleString("tr-TR", { maximumFractionDigits: 2 }) +
+        " TL | Tahmini fark: " +
+        profit.toLocaleString("tr-TR", { maximumFractionDigits: 2 }) +
+        " TL";
+
+      document.getElementById("result").style.display = "block";
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/service-worker.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
