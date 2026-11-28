@@ -1,97 +1,60 @@
 
-const CACHE_NAME = "vestra-v2";
+const CACHE_NAME = "vestra-shell-v4";
+const APP_SHELL = ["/", "/manifest.json"];
 
-const APP_FILES = [
-  "/",
-  "/index.html",
-  "/manifest.json",
-  "/icon.svg"
-];
-
-self.addEventListener("install", (event) => {
+self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_FILES))
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(APP_SHELL))
+      .catch(() => {})
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
-self.addEventListener("activate", (event) => {
+self.addEventListener("activate", event => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
+    caches.keys()
+      .then(keys =>
+        Promise.all(
+          keys
+            .filter(key => key.startsWith("vestra-shell-") && key !== CACHE_NAME)
+            .map(key => caches.delete(key))
+        )
       )
-    )
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-// Normal uygulama dosyaları
-self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
+self.addEventListener("fetch", event => {
+  const url = new URL(event.request.url);
+
+  // API verilerini önbellekten sunma; her zaman güncel kaynağı dene.
+  if (event.request.method !== "GET" || url.pathname.startsWith("/api/")) return;
 
   event.respondWith(
-    fetch(event.request).catch(() =>
-      caches.match(event.request).then((cached) =>
-        cached || caches.match("/index.html")
+    fetch(event.request)
+      .then(response => {
+        if (response.ok && url.origin === self.location.origin) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+        }
+        return response;
+      })
+      .catch(() =>
+        caches.match(event.request).then(cached => cached || caches.match("/"))
       )
-    )
   );
 });
 
-// Gelen anlık bildirim
-self.addEventListener("push", (event) => {
-  let data = {};
-
-  try {
-    data = event.data ? event.data.json() : {};
-  } catch (error) {
-    data = {
-      title: "VESTRA",
-      body: event.data ? event.data.text() : "Yeni bildirimin var."
-    };
-  }
-
-  const title = data.title || "VESTRA";
-  const options = {
-    body: data.body || "Yatırım alarmın var.",
-    icon: "/icon.svg",
-    badge: "/icon.svg",
-    tag: data.tag || "vestra-alert",
-    renotify: true,
-    data: {
-      url: data.url || "/"
-    }
-  };
-
-  event.waitUntil(
-    self.registration.showNotification(title, options)
-  );
-});
-
-// Bildirime dokununca VESTRA'yı aç
-self.addEventListener("notificationclick", (event) => {
+self.addEventListener("notificationclick", event => {
   event.notification.close();
 
-  const targetUrl = new URL(
-    event.notification.data?.url || "/",
-    self.location.origin
-  ).href;
-
   event.waitUntil(
-    clients.matchAll({
-      type: "window",
-      includeUncontrolled: true
-    }).then((windowClients) => {
-      for (const client of windowClients) {
-        if (client.url.startsWith(self.location.origin)) {
-          return client.focus();
-        }
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+      for (const client of list) {
+        if ("focus" in client) return client.focus();
       }
-
-      return clients.openWindow(targetUrl);
+      if (self.clients.openWindow) return self.clients.openWindow("/");
     })
   );
 });
