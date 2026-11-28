@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -32,7 +31,6 @@ main{max-width:1100px;margin:auto;padding:18px}
 .price{font-size:20px;font-weight:800;margin:5px 0;overflow-wrap:anywhere}
 .green{color:var(--green)}.gold{color:var(--gold)}.red{color:var(--red)}.blue{color:var(--blue)}
 .market-meta{margin-top:14px;color:var(--muted);font-size:11px}
-.market-meta a{color:var(--green)}
 .panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:17px;margin-bottom:14px}
 .panel h2{font-size:16px;margin:0 0 14px}
 label{display:block;font-size:12px;color:#aabbd0;margin:12px 0 6px}
@@ -46,7 +44,7 @@ th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--border)}
 th{color:var(--muted);font-weight:600}.table-wrap{overflow-x:auto}
 .empty{color:var(--muted);padding:18px 4px;text-align:center;font-size:13px}
 .notice{border-left:3px solid var(--gold);background:#1d1b17;padding:12px;border-radius:7px;color:#d8c7a6;font-size:12px;line-height:1.5;margin:12px 0}
-.stat-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.fund-results{margin-top:12px}.fund-item{padding:12px 4px;border-bottom:1px solid var(--border)}.fund-item:last-child{border-bottom:0}.fund-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.fund-code{font-weight:900;color:var(--green);font-size:15px}.fund-name{font-size:12px;margin-top:4px;line-height:1.4}.fund-price{font-weight:800;white-space:nowrap}.fund-detail{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}.fund-item button{margin-top:8px}.stat-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
 footer{color:#71849a;text-align:center;padding:30px 15px;font-size:11px}
 @media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.form-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:390px){main{padding:12px}.grid{gap:8px}.card{padding:12px}.price{font-size:17px}}
@@ -105,10 +103,18 @@ footer{color:#71849a;text-align:center;padding:30px 15px;font-size:11px}
 </section>
 <section class="page" id="funds">
 <div class="section-title">TEFAS / Yatırım Fonları</div>
-<div class="notice">Fon fiyatları otomatik canlı veri olarak henüz doğrulanmıyor. Bilgileri manuel girerek portföyünde takip edebilirsin.</div>
-<div class="panel"><h2>Fon Ekle</h2><label>Fon kodu / adı</label><input id="fundName" placeholder="Örn: AFA">
-<div class="form-grid"><div><label>Adet</label><input id="fundQty" type="number" step="any"></div><div><label>Alış fiyatı (TL)</label><input id="fundBuy" type="number" step="any"></div></div>
-<button style="width:100%;margin-top:14px" onclick="addAsset('FON')">Fonu Portföye Ekle</button></div>
+<div class="notice">Fon fiyatları TEFAS'ın yayımladığı son iş günü verilerinden alınır. Gün içi anlık fiyat değildir; veri tarihi her fon listesinde gösterilir.</div>
+<div class="panel"><h2>Fon Ara ve Karşılaştır</h2>
+<label>Fon kodu veya fon adı</label><input id="fundSearch" placeholder="Örn: AFA veya altın" autocomplete="off">
+<button style="width:100%;margin-top:10px" onclick="loadFunds()">Fonları Getir</button>
+<div class="sub" id="fundMeta" style="margin-top:10px">Fon listesi yüklenmeye hazır.</div>
+<div id="fundResults" class="fund-results"><div class="empty">Fonları görmek için yukarıdan arama yap veya Fonları Getir'e dokun.</div></div>
+</div>
+<div class="panel"><h2>Seçili Fonu Portföye Ekle</h2>
+<label>Fon kodu</label><input id="fundName" placeholder="Listeden fon seç" autocomplete="off">
+<div class="form-grid"><div><label>Pay adedi</label><input id="fundQty" type="number" min="0" step="any" placeholder="Örn: 100"></div><div><label>Alış fiyatın (TL)</label><input id="fundBuy" type="number" min="0" step="any" placeholder="Birim alış fiyatı"></div></div>
+<button style="width:100%;margin-top:14px" onclick="addAsset('FON')">Fonu Portföye Ekle</button>
+<div class="sub" style="margin-top:8px">Fon seçtiğinde kod ve son fiyat otomatik doldurulur. Alış fiyatını kendi işlem fiyatına göre kontrol et.</div></div>
 </section>
 <section class="page" id="land">
 <div class="section-title">Arsa / Tarla Analizi</div>
@@ -170,6 +176,7 @@ function showPage(page){
  document.getElementById(page).classList.add("active");
  document.querySelector(`nav button[data-page="${page}"]`).classList.add("active");
  if(page==="portfolio")renderPortfolio();
+ if(page==="funds"&&!fundRows.length)loadFunds();
 }
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 
@@ -244,6 +251,28 @@ async function loadMarket(){
   return false;
  }
 }
+let fundRows=[];
+async function loadFunds(){
+ const input=document.getElementById("fundSearch"),out=document.getElementById("fundResults"),meta=document.getElementById("fundMeta");
+ if(!out||!meta)return;
+ out.innerHTML='<div class="empty">TEFAS fon listesi alınıyor...</div>';meta.textContent="TEFAS bağlantısı sorgulanıyor...";
+ try{
+  const q=input.value.trim();const url="/api/funds"+(q?"?search="+encodeURIComponent(q):"");
+  const r=await fetch(url,{cache:"no-store"});const d=await r.json();
+  if(!r.ok)throw new Error(d.message||"Fon verisi alınamadı.");
+  fundRows=Array.isArray(d.funds)?d.funds:[];
+  meta.textContent=`${fundRows.length} fon listelendi · Veri tarihi: ${d.date||"TEFAS"} · Kaynak: TEFAS`;
+  if(!fundRows.length){out.innerHTML='<div class="empty">Bu aramayla eşleşen fon bulunamadı. Kod veya fon adının bir bölümünü dene.</div>';return}
+  out.innerHTML=fundRows.map(f=>`<div class="fund-item"><div class="fund-top"><div><div class="fund-code">${escapeHTML(f.code||"")}</div><div class="fund-name">${escapeHTML(f.name||"Fon adı belirtilmemiş")}</div></div><div class="fund-price">${f.price==null?"—":Number(f.price).toLocaleString("tr-TR",{minimumFractionDigits:4,maximumFractionDigits:6})+" TL"}</div></div><div class="fund-detail">${escapeHTML(f.fundType||"Yatırım fonu")} · ${escapeHTML(f.date||d.date||"")}${f.investorCount!=null?" · Yatırımcı: "+Number(f.investorCount).toLocaleString("tr-TR"):""}</div><button class="small secondary" data-fund-code="${escapeHTML(f.code||"")}" data-fund-price="${f.price??""}">Portföye eklemek için seç</button></div>`).join("");
+ }catch(e){meta.textContent="Fon bağlantısı şu anda yanıt vermiyor.";out.innerHTML=`<div class="notice">${escapeHTML(e.message)}<br>Bir süre sonra yeniden dene. Fon fiyatı gelmediğinde tahmini fiyat gösterilmez.</div>`}
+}
+function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-fund-code]");if(!b)return;
+ document.getElementById("fundName").value=b.dataset.fundCode;
+ if(b.dataset.fundPrice)document.getElementById("fundBuy").value=b.dataset.fundPrice;
+ document.getElementById("fundQty").focus();
+});
 function calculate(){
  const a=number(document.getElementById("calcAmount").value),r=number(document.getElementById("calcRate").value),m=number(document.getElementById("calcMonths").value);
  const end=a*Math.pow(1+r/100,m/12),profit=end-a;
@@ -255,6 +284,9 @@ function compareInvestments(){const a=number(document.getElementById("compareAmo
 function getPortfolio(){try{return JSON.parse(localStorage.getItem("vestra_portfolio")||"[]")}catch{return []}}
 function savePortfolio(d){localStorage.setItem("vestra_portfolio",JSON.stringify(d))}
 async function fetchAssetPrice(asset){
+ if(asset.type==="FON"){
+  try{const r=await fetch("/api/fund?code="+encodeURIComponent(asset.name),{cache:"no-store"});if(!r.ok)return null;const d=await r.json();return getValue(d.price)}catch{return null}
+ }
  if(asset.type==="DÖVİZ / METAL")return currencyPrice(asset.name);
  if(asset.type==="BIST"){
   try{const r=await fetch("/api/stock?symbol="+encodeURIComponent(asset.name),{cache:"no-store"});if(!r.ok)return null;const d=await r.json();return getValue(d.price??d.regularMarketPrice??d.currentPrice)}catch{return null}
@@ -293,7 +325,7 @@ async function refreshPortfolioPrices(){
  if(!marketData)await loadMarket();
  let updated=0,manual=0,failed=0;
  for(const asset of d){
-  if(asset.type==="FON"||asset.type==="ARSA"||asset.type==="KONUT"){manual++;continue}
+  if(asset.type==="ARSA"||asset.type==="KONUT"){manual++;continue}
   const price=await fetchAssetPrice(asset);
   if(price!==null&&price>0){asset.currentPrice=price;asset.currentValue=asset.quantity*price;updated++}else failed++;
  }
