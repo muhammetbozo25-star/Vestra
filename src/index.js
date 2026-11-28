@@ -18,12 +18,8 @@ let marketCacheAt = 0;
 async function getMarketData() {
   const now = Date.now();
 
-  // Veriyi 60 saniye hafızada tut.
   if (marketCache && now - marketCacheAt < 60000) {
-    return {
-      ...marketCache,
-      cache: "cached"
-    };
+    return { ...marketCache, cache: "cached" };
   }
 
   const response = await fetch(MARKET_SOURCE, {
@@ -66,10 +62,116 @@ async function getMarketData() {
 
   marketCacheAt = now;
 
-  return {
-    ...marketCache,
-    cache: "fresh"
-  };
+  return { ...marketCache, cache: "fresh" };
+}
+
+function authorized(request, env) {
+  const key = env.VESTRA_API_KEY;
+
+  if (!key) return false;
+
+  return request.headers.get("X-Vestra-Key") === key;
+}
+
+async function portfolioAPI(request, env, url) {
+  if (!env.DB) {
+    return json({ error: "D1 veritabanı bağlantısı bulunamadı." }, 500);
+  }
+
+  if (!authorized(request, env)) {
+    return json({
+      error: "Erişim anahtarı henüz tanımlanmadı veya geçersiz."
+    }, 401);
+  }
+
+  if (request.method === "GET") {
+    const result = await env.DB.prepare(
+      `SELECT id, owner, asset_type, asset_name,
+       quantity, purchase_price, purchase_date, created_at
+       FROM investments ORDER BY id DESC`
+    ).all();
+
+    return json({
+      app: "VESTRA",
+      status: "online",
+      investments: result.results || []
+    });
+  }
+
+  if (request.method === "POST") {
+    let body;
+
+    try {
+      body = await request.json();
+    } catch {
+      return json({ error: "Geçersiz JSON verisi." }, 400);
+    }
+
+    const owner = String(body.owner || "").trim();
+    const assetType = String(body.asset_type || "").trim();
+    const assetName = String(body.asset_name || "").trim();
+    const quantity = Number(body.quantity);
+    const purchasePrice = Number(body.purchase_price);
+    const purchaseDate = body.purchase_date
+      ? String(body.purchase_date)
+      : null;
+
+    if (
+      !owner ||
+      !assetType ||
+      !assetName ||
+      !Number.isFinite(quantity) ||
+      quantity <= 0 ||
+      !Number.isFinite(purchasePrice) ||
+      purchasePrice < 0
+    ) {
+      return json({
+        error: "Yatırım bilgileri eksik veya geçersiz."
+      }, 400);
+    }
+
+    const result = await env.DB.prepare(
+      `INSERT INTO investments
+       (owner, asset_type, asset_name, quantity, purchase_price, purchase_date)
+       VALUES (?, ?, ?, ?, ?, ?)`
+    ).bind(
+      owner,
+      assetType,
+      assetName,
+      quantity,
+      purchasePrice,
+      purchaseDate
+    ).run();
+
+    return json({
+      status: "success",
+      message: "Yatırım kaydedildi.",
+      id: result.meta.last_row_id
+    }, 201);
+  }
+
+  if (request.method === "DELETE") {
+    const id = Number(url.searchParams.get("id"));
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return json({ error: "Geçerli bir yatırım numarası gerekli." }, 400);
+    }
+
+    const result = await env.DB.prepare(
+      "DELETE FROM investments WHERE id = ?"
+    ).bind(id).run();
+
+    if (!result.meta.changes) {
+      return json({ error: "Yatırım kaydı bulunamadı." }, 404);
+    }
+
+    return json({
+      status: "success",
+      message: "Yatırım kaydı silindi."
+    });
+  }
+
+  return json({ error: "Desteklenmeyen işlem." }, 405);
 }
 
 export default {
@@ -79,8 +181,9 @@ export default {
     if (url.pathname === "/api/status") {
       return json({
         app: "VESTRA",
-        version: "1.1.0",
+        version: "1.2.0",
         status: "online",
+        databaseConnected: Boolean(env.DB),
         liveDataConnected: true,
         message: "VESTRA API çalışıyor.",
         sources: {
@@ -96,8 +199,7 @@ export default {
 
     if (url.pathname === "/api/market") {
       try {
-        const data = await getMarketData();
-        return json(data);
+        return json(await getMarketData());
       } catch (error) {
         return json({
           app: "VESTRA",
@@ -108,10 +210,19 @@ export default {
       }
     }
 
+    if (url.pathname === "/api/portfolio") {
+      try {
+        return await portfolioAPI(request, env, url);
+      } catch (error) {
+        return json({
+          error: "Portföy işlemi başarısız.",
+          message: error.message
+        }, 500);
+      }
+    }
+
     if (url.pathname.startsWith("/api/")) {
-      return json({
-        error: "API endpoint bulunamadı."
-      }, 404);
+      return json({ error: "API endpoint bulunamadı." }, 404);
     }
 
     if (env.ASSETS) {
@@ -124,5 +235,6 @@ export default {
     );
   }
 };
+
 
 
