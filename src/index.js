@@ -1,145 +1,121 @@
 
-// ============================================================
-// VESTRA 4.2 — COMPLETE CLOUDFLARE WORKER
-// TEFAS retry + stale cache fallback + BIST + market + signals
-// ============================================================
+// VESTRA Cloudflare Worker 4.3.0
+// TEFAS + ücretsiz fonfiyat yedek kaynağı
+// BIST, piyasa, fırsat tarayıcı ve mevcut API rotaları korunmuştur.
 
 const MARKET_URL = "https://turkishlirarates.com/data/v1/rates.json";
 const TEFAS_URL = "https://www.tefas.gov.tr/api/funds/fonGnlBlgSiraliGetir";
+const FONFIYAT_URL = "https://fonfiyat.com.tr/v1/funds.csv?tip=all";
 const YAHOO_URL = "https://query1.finance.yahoo.com/v8/finance/chart/";
 
 const DEFAULT_WATCHLIST = [
-  "THYAO", "ASELS", "BIMAS", "TUPRS",
-  "AKBNK", "YKBNK", "ISCTR", "EREGL",
-  "FROTO", "GARAN", "SAHOL", "KCHOL"
+  "THYAO","ASELS","BIMAS","TUPRS","AKBNK","YKBNK",
+  "ISCTR","EREGL","FROTO","GARAN","SAHOL","KCHOL"
 ];
 
-const json = (data, status = 200) => new Response(
-  JSON.stringify(data),
-  {
-    status,
-    headers: {
-      "content-type": "application/json; charset=utf-8",
-      "cache-control": "no-store",
-      "x-content-type-options": "nosniff",
-      "access-control-allow-origin": "*"
-    }
+const json = (data, status = 200) => new Response(JSON.stringify(data), {
+  status,
+  headers: {
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store",
+    "x-content-type-options": "nosniff"
   }
-);
+});
 
-const num = value => {
-  if (value === null || value === undefined || value === "") return null;
-  const n = Number(String(value).replace(",", "."));
+const num = v => {
+  if (v === null || v === undefined || v === "") return null;
+  const n = Number(String(v).replace(",", "."));
   return Number.isFinite(n) ? n : null;
 };
 
-const first = (...values) =>
-  values.find(value => value !== undefined && value !== null && value !== "");
+const trNum = v => {
+  if (v === null || v === undefined || v === "") return null;
+  let s = String(v).trim().replace(/\s/g, "");
+  if (s.includes(",")) {
+    s = s.replace(/\./g, "").replace(",", ".");
+  }
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+};
 
-const trDate = date =>
-  new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Istanbul",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit"
-  }).format(date);
+const first = (...v) => v.find(x =>
+  x !== undefined && x !== null && x !== ""
+);
 
-const compactDate = date => trDate(date).replaceAll("-", "");
+const trDate = d => new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Europe/Istanbul",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit"
+}).format(d);
+
+const compactDate = d => trDate(d).replaceAll("-", "");
 
 const tefasHeaders = {
   "accept": "application/json, text/plain, */*",
   "content-type": "application/json",
   "origin": "https://www.tefas.gov.tr",
   "referer": "https://www.tefas.gov.tr/tr/fon-karsilastirma",
-  "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
+  "user-agent": "Mozilla/5.0 (compatible; VESTRA/4.3)"
 };
 
-// ============================================================
-// TEFAS DATA NORMALIZATION
-// ============================================================
+// --------------------------------------------------
+// FON VERİSİ NORMALLEŞTİRME
+// --------------------------------------------------
 
 function listFromTefas(data) {
   if (Array.isArray(data)) return data;
 
-  for (const key of [
-    "data", "Data", "fonlar", "funds",
-    "items", "result", "Result"
+  for (const k of [
+    "data","Data","fonlar","funds","items","result","Result"
   ]) {
-    if (Array.isArray(data?.[key])) return data[key];
+    if (Array.isArray(data?.[k])) return data[k];
   }
 
   return [];
 }
 
-function normalizeFund(item, fallbackDate) {
+function normalizeFund(x, fallbackDate) {
   return {
     code: String(first(
-      item.code,
-      item.fonKodu,
-      item.fonKod,
-      item.FONKODU,
-      item.kod,
-      ""
+      x.code,x.fonKodu,x.fonKod,x.FONKODU,x.kod,""
     )).trim().toUpperCase(),
 
     name: String(first(
-      item.name,
-      item.fonAdi,
-      item.fonUnvan,
-      item.FONUNVAN,
-      item.unvan,
-      ""
+      x.name,x.fonAdi,x.fonUnvan,x.FONUNVAN,x.unvan,""
     )).trim(),
 
     price: num(first(
-      item.price,
-      item.fiyat,
-      item.sonFiyat,
-      item.FIYAT
+      x.price,x.fiyat,x.sonFiyat,x.FIYAT
     )),
 
     date: String(first(
-      item.date,
-      item.tarih,
-      item.fiyatTarih,
-      item.TARIH,
-      fallbackDate
+      x.date,x.tarih,x.fiyatTarih,x.TARIH,fallbackDate
     )),
 
     fundType: String(first(
-      item.fundType,
-      item.fonTipi,
-      item.fonTur,
-      item.FONTIPI,
-      "Yatırım Fonu"
+      x.fundType,x.fonTipi,x.fonTur,x.FONTIPI,"Yatırım Fonu"
     )),
 
     totalValue: num(first(
-      item.totalValue,
-      item.portfoyBuyukluk,
-      item.portfoyDeger,
-      item.PORTFOYBUYUKLUK
+      x.totalValue,x.portfoyBuyukluk,x.portfoyDeger,
+      x.PORTFOYBUYUKLUK
     )),
 
     shareCount: num(first(
-      item.shareCount,
-      item.tedPaySayisi,
-      item.paySayisi,
-      item.TEDPAYSAYISI
+      x.shareCount,x.tedPaySayisi,x.paySayisi,x.TEDPAYSAYISI
     )),
 
     investorCount: num(first(
-      item.investorCount,
-      item.kisiSayisi,
-      item.yatirimciSayisi,
-      item.KISISAYISI
+      x.investorCount,x.kisiSayisi,x.yatirimciSayisi,
+      x.KISISAYISI
     ))
   };
 }
 
-// ============================================================
-// TEFAS REQUEST WITH RETRY
-// ============================================================
+// --------------------------------------------------
+// TEFAS ANA KAYNAK
+// --------------------------------------------------
 
 async function requestTefas(date) {
   const body = {
@@ -152,301 +128,388 @@ async function requestTefas(date) {
     dil: "TR"
   };
 
-  let lastError = null;
+  const response = await fetch(TEFAS_URL, {
+    method: "POST",
+    headers: tefasHeaders,
+    body: JSON.stringify(body)
+  });
 
-  // 429 durumunda kontrollü yeniden deneme
-  const delays = [1500, 3000, 6000];
+  const raw = await response.text();
 
-  for (let attempt = 0; attempt <= delays.length; attempt++) {
-    try {
-      const response = await fetch(TEFAS_URL, {
-        method: "POST",
-        headers: tefasHeaders,
-        body: JSON.stringify(body)
-      });
-
-      const raw = await response.text();
-
-      if (response.status === 429) {
-        throw new Error("TEFAS HTTP 429 (istek sınırı)");
-      }
-
-      if (!response.ok) {
-        throw new Error("TEFAS HTTP " + response.status);
-      }
-
-      let data;
-
-      try {
-        data = JSON.parse(raw);
-      } catch {
-        throw new Error("TEFAS geçerli JSON döndürmedi.");
-      }
-
-      if (data?.errorMessage || data?.ErrorMessage) {
-        throw new Error(String(
-          data.errorMessage || data.ErrorMessage
-        ));
-      }
-
-      const rows = listFromTefas(data)
-        .map(item => normalizeFund(item, date))
-        .filter(item =>
-          item.code &&
-          item.price !== null &&
-          item.price > 0
-        );
-
-      return rows;
-
-    } catch (error) {
-      lastError = error;
-
-      const is429 = String(error?.message || "").includes("429");
-
-      if (!is429 || attempt === delays.length) {
-        break;
-      }
-
-      await new Promise(resolve =>
-        setTimeout(resolve, delays[attempt])
-      );
-    }
+  if (!response.ok) {
+    throw new Error(
+      `TEFAS HTTP ${response.status}` +
+      (response.status === 429 ? " (istek sınırı)" : "")
+    );
   }
 
-  throw lastError || new Error("TEFAS verisi alınamadı.");
-}
+  let data;
 
-// ============================================================
-// TEFAS CACHE MANAGEMENT
-// ============================================================
-
-function cacheRequest(key) {
-  return new Request(
-    "https://vestra-cache.internal/api/funds/" + key
-  );
-}
-
-async function readFundCache(cache, key) {
   try {
-    const response = await cache.match(cacheRequest(key));
-
-    if (!response) return null;
-
-    const data = await response.json();
-
-    if (
-      data &&
-      Array.isArray(data.funds) &&
-      data.funds.length > 0
-    ) {
-      return data;
-    }
-
-    return null;
-
+    data = JSON.parse(raw);
   } catch {
-    return null;
+    throw new Error("TEFAS geçerli JSON döndürmedi.");
   }
+
+  if (data?.errorMessage || data?.ErrorMessage) {
+    throw new Error(String(data.errorMessage || data.ErrorMessage));
+  }
+
+  return listFromTefas(data)
+    .map(x => normalizeFund(x, date))
+    .filter(x => x.code && x.price !== null && x.price > 0);
 }
 
-async function saveFundCache(cache, result) {
-  const response = new Response(
-    JSON.stringify(result),
-    {
-      headers: {
-        "content-type": "application/json",
-        "cache-control": "public, max-age=21600"
+// --------------------------------------------------
+// CSV OKUYUCU
+// --------------------------------------------------
+
+function parseCsvLine(line, delimiter = ";") {
+  const result = [];
+  let value = "";
+  let quoted = false;
+
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+
+    if (ch === '"') {
+      if (quoted && line[i + 1] === '"') {
+        value += '"';
+        i++;
+      } else {
+        quoted = !quoted;
       }
+    } else if (ch === delimiter && !quoted) {
+      result.push(value.trim());
+      value = "";
+    } else {
+      value += ch;
     }
+  }
+
+  result.push(value.trim());
+  return result;
+}
+
+function parseFonFiyatCsv(csv) {
+  const lines = String(csv || "")
+    .replace(/^\uFEFF/, "")
+    .split(/\r?\n/)
+    .filter(x => x.trim());
+
+  if (lines.length < 2) {
+    throw new Error("Fon fiyatı CSV listesi boş geldi.");
+  }
+
+  const delimiter = lines[0].includes(";") ? ";" : ",";
+  const header = parseCsvLine(lines[0], delimiter)
+    .map(x => x.toLocaleLowerCase("tr-TR").trim());
+
+  const findIndex = (...names) => {
+    for (const name of names) {
+      const i = header.indexOf(name.toLocaleLowerCase("tr-TR"));
+      if (i >= 0) return i;
+    }
+    return -1;
+  };
+
+  const codeIndex = findIndex("kod", "code", "fon kodu");
+  const nameIndex = findIndex("ad", "name", "fon adı");
+  const dateIndex = findIndex("tarih", "date");
+  const priceIndex = findIndex("fiyat", "price", "nav");
+  const valueIndex = findIndex("büyüklük", "buyukluk", "total value");
+  const investorIndex = findIndex("yatırımcı", "yatirimci", "investor");
+  const categoryIndex = findIndex("kategori", "category");
+
+  if (codeIndex < 0 || priceIndex < 0) {
+    throw new Error("Fon CSV sütun yapısı beklenen formatta değil.");
+  }
+
+  const funds = [];
+
+  for (const line of lines.slice(1)) {
+    const row = parseCsvLine(line, delimiter);
+
+    const code = String(row[codeIndex] || "")
+      .trim()
+      .toUpperCase();
+
+    const price = trNum(row[priceIndex]);
+
+    if (!code || price === null || price <= 0) continue;
+
+    funds.push({
+      code,
+      name: nameIndex >= 0 ? String(row[nameIndex] || "").trim() : "",
+      date: dateIndex >= 0 ? String(row[dateIndex] || "").trim() : "",
+      price,
+      fundType: categoryIndex >= 0
+        ? String(row[categoryIndex] || "Yatırım / Emeklilik Fonu")
+        : "Yatırım / Emeklilik Fonu",
+      totalValue: valueIndex >= 0 ? trNum(row[valueIndex]) : null,
+      shareCount: null,
+      investorCount: investorIndex >= 0
+        ? trNum(row[investorIndex])
+        : null
+    });
+  }
+
+  if (!funds.length) {
+    throw new Error("Fon CSV kaynağından geçerli fiyat alınamadı.");
+  }
+
+  return funds;
+}
+
+// --------------------------------------------------
+// ÜCRETSİZ YEDEK FON KAYNAĞI
+// --------------------------------------------------
+
+async function requestFonFiyat() {
+  const response = await fetch(FONFIYAT_URL, {
+    headers: {
+      "accept": "text/csv,text/plain,*/*",
+      "user-agent": "Mozilla/5.0 (compatible; VESTRA/4.3)",
+      "referer": "https://fonfiyat.com.tr/"
+    },
+    cf: {
+      cacheTtl: 300,
+      cacheEverything: true
+    }
+  });
+
+  if (!response.ok) {
+    throw new Error("Fon yedek kaynağı HTTP " + response.status);
+  }
+
+  const csv = await response.text();
+  const funds = parseFonFiyatCsv(csv);
+
+  const dates = funds
+    .map(x => x.date)
+    .filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x))
+    .sort();
+
+  const latestDate = dates.at(-1) || "";
+
+  return {
+    status: "ok",
+    source: "fonfiyat.com.tr",
+    sourceUrl: "https://fonfiyat.com.tr/",
+    date: latestDate,
+    fetchedAt: new Date().toISOString(),
+    count: funds.length,
+    funds
+  };
+}
+
+// --------------------------------------------------
+// FON CACHE VE KAYNAK GEÇİŞİ
+// --------------------------------------------------
+
+async function readCachedFunds() {
+  const cache = caches.default;
+
+  const keys = [
+    "https://vestra-cache.internal/api/funds/all-v3",
+    "https://vestra-cache.internal/api/funds/all-v2",
+    "https://vestra-cache.internal/api/funds/all"
+  ];
+
+  for (const url of keys) {
+    try {
+      const response = await cache.match(new Request(url));
+      if (!response) continue;
+
+      const data = await response.json();
+
+      if (Array.isArray(data?.funds) && data.funds.length) {
+        return {
+          ...data,
+          stale: true,
+          cacheWarning: "Kayıtlı son başarılı fon verisi gösteriliyor."
+        };
+      }
+    } catch {
+      // Diğer kayıt anahtarını dene.
+    }
+  }
+
+  return null;
+}
+
+async function saveFundCache(result) {
+  const cache = caches.default;
+
+  const response = new Response(JSON.stringify(result), {
+    headers: {
+      "content-type": "application/json",
+      "cache-control": "public, max-age=21600"
+    }
+  });
+
+  await cache.put(
+    new Request("https://vestra-cache.internal/api/funds/all-v3"),
+    response.clone()
   );
 
-  // Yeni ve eski cache anahtarlarını birlikte güncelle.
-  await Promise.allSettled([
-    cache.put(cacheRequest("all-v2"), response.clone()),
-    cache.put(cacheRequest("all"), response.clone())
-  ]);
+  return result;
 }
 
 async function getTefasFunds() {
   const cache = caches.default;
 
-  // Önce yeni ve eski sürümün cache kayıtlarını bul.
-  const cachedV2 = await readFundCache(cache, "all-v2");
-  const cachedOld = await readFundCache(cache, "all");
+  const currentKey = new Request(
+    "https://vestra-cache.internal/api/funds/all-v3"
+  );
 
-  const cached = cachedV2 || cachedOld;
+  const currentCache = await cache.match(currentKey);
 
-  let funds = [];
-  let usedDate = "";
-  let lastError = null;
-
-  const now = new Date();
-
-  // Son 11 takvim günü içinde yayımlanan iş günü verisini ara.
-  for (let back = 0; back < 11; back++) {
-    const dateObject = new Date(
-      now.getTime() - back * 86400000
-    );
-
-    const date = compactDate(dateObject);
-
+  if (currentCache) {
     try {
-      const rows = await requestTefas(date);
+      const data = await currentCache.json();
 
-      if (rows.length > 0) {
-        funds = rows;
-
-        usedDate =
-          date.slice(0, 4) + "-" +
-          date.slice(4, 6) + "-" +
-          date.slice(6, 8);
-
-        break;
+      if (Array.isArray(data?.funds) && data.funds.length) {
+        return data;
       }
-
-    } catch (error) {
-      lastError = error;
-
-      // 429 durumunda başka tarihleri arka arkaya
-      // sorgulayarak TEFAS üzerindeki yükü artırma.
-      if (String(error?.message || "").includes("429")) {
-        break;
-      }
+    } catch {
+      // Bozuk cache varsa yeni veri dene.
     }
   }
 
-  // Canlı veri alındıysa cache'i güncelle.
-  if (funds.length > 0) {
-    const result = {
-      status: "ok",
-      source: "TEFAS",
-      date: usedDate,
-      fetchedAt: new Date().toISOString(),
-      count: funds.length,
-      stale: false,
-      funds
-    };
+  let tefasError = null;
 
-    await saveFundCache(cache, result);
+  // TEFAS önce denenir. 429 durumunda gereksiz istek yapılmaz.
+  try {
+    const now = new Date();
 
-    return result;
+    for (let back = 0; back < 8; back++) {
+      const d = new Date(now.getTime() - back * 86400000);
+      const date = compactDate(d);
+
+      try {
+        const funds = await requestTefas(date);
+
+        if (funds.length) {
+          const result = {
+            status: "ok",
+            source: "TEFAS",
+            date:
+              date.slice(0, 4) + "-" +
+              date.slice(4, 6) + "-" +
+              date.slice(6, 8),
+            fetchedAt: new Date().toISOString(),
+            count: funds.length,
+            funds
+          };
+
+          return await saveFundCache(result);
+        }
+      } catch (e) {
+        tefasError = e;
+
+        if (String(e.message).includes("429")) {
+          break;
+        }
+      }
+    }
+  } catch (e) {
+    tefasError = e;
   }
 
-  // TEFAS yanıt vermiyorsa son başarılı veriyi
-  // kendi gerçek yayın tarihiyle göster.
-  if (cached && cached.funds?.length) {
-    return {
-      ...cached,
-      status: "ok",
-      stale: true,
-      cacheWarning: "TEFAS şu anda yanıt vermiyor. Son başarılı veri gösteriliyor.",
-      lastAttemptAt: new Date().toISOString()
-    };
-  }
+  // TEFAS çalışmazsa ücretsiz ikinci kaynak.
+  try {
+    const backup = await requestFonFiyat();
+    return await saveFundCache(backup);
+  } catch (backupError) {
+    // İki kaynak da çalışmadıysa kayıtlı son veriyi kontrol et.
+    const oldData = await readCachedFunds();
 
-  throw new Error(
-    lastError?.message ||
-    "TEFAS son yayımlanan iş günü için fon verisi döndürmedi."
-  );
+    if (oldData) {
+      return oldData;
+    }
+
+    throw new Error(
+      "Fon verisi alınamadı. " +
+      "TEFAS: " + (tefasError?.message || "Yanıt yok") +
+      " | Yedek kaynak: " +
+      (backupError?.message || "Yanıt yok")
+    );
+  }
 }
 
-// ============================================================
-// MARKET DATA
-// ============================================================
+// --------------------------------------------------
+// PİYASA VERİLERİ
+// --------------------------------------------------
 
-function byCode(array, code) {
-  return (array || []).find(item =>
-    String(item.code || "").toUpperCase() === code
+function byCode(arr, code) {
+  return (arr || []).find(
+    x => String(x.code || "").toUpperCase() === code
   );
 }
 
 function normalizeMarket(raw) {
   const market = raw?.market || raw;
-
   const currencies = market?.currencies || [];
-  const metals =
-    market?.gold_silver ||
-    market?.metals ||
-    [];
-
-  const currencyData = {};
+  const metals = market?.gold_silver || market?.metals || [];
+  const c = {};
 
   for (const code of ["USD", "EUR", "GBP", "CHF"]) {
-    const item = byCode(currencies, code);
+    const x = byCode(currencies, code);
 
-    if (item) {
-      currencyData[code] = {
-        buy: num(item.buy),
-        sell: num(item.sell),
+    if (x) {
+      c[code] = {
+        buy: num(x.buy),
+        sell: num(x.sell),
         change_24h:
-          item.change_24h == null
-            ? null
-            : num(item.change_24h) * 100
+          x.change_24h == null ? null : num(x.change_24h) * 100
       };
     }
   }
 
-  const findMetal = (code, pattern) =>
+  const find = (code, rx) =>
     byCode(metals, code) ||
-    metals.find(item =>
-      pattern.test(
-        item.name?.tr ||
-        item.name?.en ||
-        item.name ||
-        ""
-      )
-    );
+    metals.find(x => rx.test(
+      x.name?.tr || x.name?.en || x.name || ""
+    ));
 
-  const gold = findMetal("XAU_GRAM", /gram altın/i);
-  const silver = findMetal("XAG_GRAM", /gram gümüş/i);
-  const ounce = findMetal("XAU_OUNCE", /ons altın/i);
-  const quarter = findMetal("XAU_QUARTER", /çeyrek/i);
+  const g = find("XAU_GRAM", /gram altın/i);
+  const s = find("XAG_GRAM", /gram gümüş/i);
+  const o = find("XAU_OUNCE", /ons altın/i);
+  const q = find("XAU_QUARTER", /çeyrek/i);
 
-  const metalData = {};
+  const metal = {};
   const otherPrices = {};
 
-  if (gold) {
-    metalData.GOLD = {
-      buy: num(gold.buy),
-      sell: num(gold.sell),
-      change_24h:
-        gold.change_24h == null
-          ? null
-          : num(gold.change_24h) * 100
+  if (g) {
+    metal.GOLD = {
+      buy: num(g.buy),
+      sell: num(g.sell),
+      change_24h: g.change_24h == null ? null : num(g.change_24h) * 100
     };
   }
 
-  if (silver) {
-    metalData.SILVER = {
-      buy: num(silver.buy),
-      sell: num(silver.sell),
-      change_24h:
-        silver.change_24h == null
-          ? null
-          : num(silver.change_24h) * 100
+  if (s) {
+    metal.SILVER = {
+      buy: num(s.buy),
+      sell: num(s.sell),
+      change_24h: s.change_24h == null ? null : num(s.change_24h) * 100
     };
   }
 
-  if (ounce) {
-    metalData.ONS = {
-      buy: num(ounce.buy),
-      sell: num(ounce.sell),
-      change_24h:
-        ounce.change_24h == null
-          ? null
-          : num(ounce.change_24h) * 100
+  if (o) {
+    metal.ONS = {
+      buy: num(o.buy),
+      sell: num(o.sell),
+      change_24h: o.change_24h == null ? null : num(o.change_24h) * 100
     };
   }
 
-  if (quarter) {
+  if (q) {
     otherPrices["Çeyrek altın"] = {
-      buy: num(quarter.buy),
-      sell: num(quarter.sell),
-      change_24h:
-        quarter.change_24h == null
-          ? null
-          : num(quarter.change_24h) * 100
+      buy: num(q.buy),
+      sell: num(q.sell),
+      change_24h: q.change_24h == null ? null : num(q.change_24h) * 100
     };
   }
 
@@ -454,36 +517,26 @@ function normalizeMarket(raw) {
     status: market?.status === "down" ? "offline" : "live",
     source: "TurkishLiraRates",
     sourceUrl: "https://turkishlirarates.com/",
-    fetchedAt:
-      raw?.generated ||
-      market?.checked ||
-      new Date().toISOString(),
+    fetchedAt: raw?.generated || market?.checked || new Date().toISOString(),
     updatedAt: market?.updated || null,
-    currencies: currencyData,
-    metals: metalData,
+    currencies: c,
+    metals: metal,
     otherPrices,
     sourceStatus: market?.status || "unknown"
   };
 }
 
 async function marketData() {
-  const response = await fetch(MARKET_URL, {
-    headers: {
-      "accept": "application/json"
-    },
-    cf: {
-      cacheTtl: 30,
-      cacheEverything: true
-    }
+  const r = await fetch(MARKET_URL, {
+    headers: { accept: "application/json" },
+    cf: { cacheTtl: 30, cacheEverything: true }
   });
 
-  if (!response.ok) {
-    throw new Error(
-      "Piyasa veri kaynağı HTTP " + response.status
-    );
+  if (!r.ok) {
+    throw new Error("Piyasa veri kaynağı HTTP " + r.status);
   }
 
-  const raw = await response.json();
+  const raw = await r.json();
   const data = normalizeMarket(raw);
 
   if (
@@ -500,15 +553,11 @@ async function marketData() {
   return data;
 }
 
-// ============================================================
-// BIST / YAHOO FINANCE
-// ============================================================
+// --------------------------------------------------
+// BIST HİSSE VERİLERİ
+// --------------------------------------------------
 
-async function yahooChart(
-  symbol,
-  range = "6mo",
-  interval = "1d"
-) {
+async function yahooChart(symbol, range = "6mo", interval = "1d") {
   const clean = String(symbol || "")
     .toUpperCase()
     .replace(/[^A-Z0-9.]/g, "")
@@ -518,9 +567,8 @@ async function yahooChart(
     throw new Error("Hisse kodu gerekli.");
   }
 
-  const response = await fetch(
-    YAHOO_URL +
-    encodeURIComponent(clean + ".IS") +
+  const r = await fetch(
+    YAHOO_URL + encodeURIComponent(clean + ".IS") +
     `?range=${range}&interval=${interval}`,
     {
       headers: {
@@ -534,81 +582,56 @@ async function yahooChart(
     }
   );
 
-  if (!response.ok) {
-    throw new Error(
-      "Yahoo Finance HTTP " +
-      response.status +
-      " · " +
-      clean
-    );
+  if (!r.ok) {
+    throw new Error("Yahoo Finance HTTP " + r.status + " · " + clean);
   }
 
-  const data = await response.json();
-  const result = data?.chart?.result?.[0];
+  const j = await r.json();
+  const result = j?.chart?.result?.[0];
 
   if (!result) {
-    throw new Error(
-      "Hisse verisi bulunamadı: " + clean
-    );
+    throw new Error("Hisse verisi bulunamadı: " + clean);
   }
 
-  const quote =
-    result.indicators?.quote?.[0] || {};
-
-  const closes = (quote.close || [])
+  const q = result.indicators?.quote?.[0] || {};
+  const closes = (q.close || [])
     .map(num)
-    .filter(value => value !== null && value > 0);
+    .filter(x => x !== null && x > 0);
 
   return {
     symbol: clean,
-    price:
-      num(result.meta?.regularMarketPrice) ??
-      closes.at(-1) ??
-      null,
+    price: num(result.meta?.regularMarketPrice) ?? closes.at(-1) ?? null,
     currency: result.meta?.currency || "TRY",
-    marketTime:
-      result.meta?.regularMarketTime
-        ? new Date(
-            result.meta.regularMarketTime * 1000
-          ).toISOString()
-        : null,
+    marketTime: result.meta?.regularMarketTime
+      ? new Date(result.meta.regularMarketTime * 1000).toISOString()
+      : null,
     closes,
     source: "Yahoo Finance (gecikmeli olabilir)"
   };
 }
 
 async function stockData(symbol) {
-  const data = await yahooChart(
-    symbol,
-    "5d",
-    "1d"
-  );
+  const d = await yahooChart(symbol, "5d", "1d");
 
-  if (data.price === null) {
-    throw new Error(
-      "Geçerli hisse fiyatı bulunamadı: " +
-      data.symbol
-    );
+  if (d.price === null) {
+    throw new Error("Geçerli hisse fiyatı bulunamadı: " + d.symbol);
   }
 
   return {
-    symbol: data.symbol,
-    price: data.price,
-    currency: data.currency,
-    marketTime: data.marketTime,
-    source: data.source
+    symbol: d.symbol,
+    price: d.price,
+    currency: d.currency,
+    marketTime: d.marketTime,
+    source: d.source
   };
 }
 
-// ============================================================
-// TECHNICAL ANALYSIS
-// ============================================================
+// --------------------------------------------------
+// TEKNİK ANALİZ
+// --------------------------------------------------
 
-function average(values) {
-  return values.length
-    ? values.reduce((sum, value) => sum + value, 0) /
-      values.length
-    : null;
+function average(a) {
+  return a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
 }
 
 function rsi(values, period = 14) {
@@ -617,11 +640,7 @@ function rsi(values, period = 14) {
   let gains = 0;
   let losses = 0;
 
-  for (
-    let i = values.length - period;
-    i < values.length;
-    i++
-  ) {
+  for (let i = values.length - period; i < values.length; i++) {
     const delta = values[i] - values[i - 1];
 
     if (delta > 0) gains += delta;
@@ -630,30 +649,22 @@ function rsi(values, period = 14) {
 
   if (losses === 0) return 100;
 
-  const rs =
-    (gains / period) /
-    (losses / period);
+  const rs = (gains / period) / (losses / period);
 
   return 100 - (100 / (1 + rs));
 }
 
-function analyzeHistory(data) {
-  const closes = data.closes;
+function analyzeHistory(d) {
+  const c = d.closes;
 
-  if (closes.length < 55 || data.price === null) {
-    return null;
-  }
+  if (c.length < 55 || d.price === null) return null;
 
-  const last = closes.at(-1);
-  const previous = closes.at(-2);
-
-  const sma20 = average(closes.slice(-20));
-  const sma50 = average(closes.slice(-50));
-
-  const momentum5 =
-    (last / closes.at(-6) - 1) * 100;
-
-  const relativeStrength = rsi(closes);
+  const last = c.at(-1);
+  const prev = c.at(-2);
+  const sma20 = average(c.slice(-20));
+  const sma50 = average(c.slice(-50));
+  const momentum5 = (last / c.at(-6) - 1) * 100;
+  const rs = rsi(c);
 
   const trend =
     last > sma20 && sma20 > sma50
@@ -667,112 +678,80 @@ function analyzeHistory(data) {
 
   if (last > sma20) {
     score += 25;
-    reasons.push(
-      "Fiyat 20 günlük ortalamanın üzerinde."
-    );
+    reasons.push("Fiyat 20 günlük ortalamanın üzerinde.");
   } else {
     score -= 15;
-    reasons.push(
-      "Fiyat 20 günlük ortalamanın altında."
-    );
+    reasons.push("Fiyat 20 günlük ortalamanın altında.");
   }
 
   if (sma20 > sma50) {
     score += 25;
-    reasons.push(
-      "20 günlük ortalama 50 günlük ortalamanın üzerinde."
-    );
+    reasons.push("20 günlük ortalama 50 günlük ortalamanın üzerinde.");
   } else {
     score -= 15;
-    reasons.push(
-      "Kısa vadeli ortalama uzun vadeli ortalamanın altında."
-    );
+    reasons.push("Kısa vadeli ortalama uzun vadeli ortalamanın altında.");
   }
 
   if (momentum5 > 0) {
     score += 15;
-    reasons.push(
-      "Son 5 işlem gününde pozitif momentum."
-    );
+    reasons.push("Son 5 işlem gününde pozitif momentum.");
   } else {
     score -= 10;
-    reasons.push(
-      "Son 5 işlem gününde negatif momentum."
-    );
+    reasons.push("Son 5 işlem gününde negatif momentum.");
   }
 
-  if (
-    relativeStrength >= 45 &&
-    relativeStrength <= 65
-  ) {
+  if (rs >= 45 && rs <= 65) {
     score += 20;
-    reasons.push(
-      "RSI dengeli aralıkta."
-    );
-  } else if (relativeStrength < 35) {
+    reasons.push("RSI dengeli aralıkta.");
+  } else if (rs < 35) {
     score += 8;
-    reasons.push(
-      "RSI düşük; tepki ihtimali kadar düşüş riski de izlenmeli."
-    );
-  } else if (relativeStrength > 70) {
+    reasons.push("RSI düşük; tepki ihtimali ve düşüş riski izlenmeli.");
+  } else if (rs > 70) {
     score -= 15;
-    reasons.push(
-      "RSI yüksek; aşırı alım riski var."
-    );
+    reasons.push("RSI yüksek; aşırı alım riski var.");
   }
 
-  if (last > previous) {
+  if (last > prev) {
     score += 5;
-    reasons.push(
-      "Son kapanış bir önceki kapanışın üzerinde."
-    );
+    reasons.push("Son kapanış önceki kapanışın üzerinde.");
   }
 
   score = Math.max(0, Math.min(100, score));
 
   const category =
-    (
-      last > sma20 &&
-      sma20 > sma50 &&
-      momentum5 > 0 &&
-      relativeStrength >= 40 &&
-      relativeStrength <= 68 &&
-      score >= 65
-    )
+    last > sma20 &&
+    sma20 > sma50 &&
+    momentum5 > 0 &&
+    rs >= 40 &&
+    rs <= 68 &&
+    score >= 65
       ? "opportunity"
-      : (
-          last < sma50 &&
-          relativeStrength < 45
-        )
+      : last < sma50 && rs < 45
         ? "risk"
         : "watch";
 
   return {
-    symbol: data.symbol,
-    price: data.price,
-    rsi: Number(relativeStrength.toFixed(1)),
+    symbol: d.symbol,
+    price: d.price,
+    rsi: Number(rs.toFixed(1)),
     score,
     confidence: null,
     trend,
-
     riskLevel:
       category === "risk"
         ? "Yüksek"
         : category === "opportunity"
           ? "Orta"
           : "Orta / Belirsiz",
-
     reasons,
-    source: data.source,
-    marketTime: data.marketTime,
-
+    source: d.source,
+    marketTime: d.marketTime,
     signal:
       category === "opportunity"
         ? "ALIM FIRSATI"
         : category === "risk"
           ? "RİSKLİ GÖRÜNÜM"
           : "İZLE",
-
     signalType: category,
     momentum5: Number(momentum5.toFixed(2)),
     sma20: Number(sma20.toFixed(2)),
@@ -780,30 +759,18 @@ function analyzeHistory(data) {
   };
 }
 
-// ============================================================
-// OPPORTUNITY SCANNER
-// ============================================================
-
 async function opportunityScan(env) {
-  const configured = String(
-    env.VESTRA_WATCHLIST || ""
-  )
+  const configured = String(env.VESTRA_WATCHLIST || "")
     .split(",")
-    .map(value => value.trim().toUpperCase())
+    .map(x => x.trim().toUpperCase())
     .filter(Boolean);
 
   const symbols = [
-    ...new Set(
-      configured.length
-        ? configured
-        : DEFAULT_WATCHLIST
-    )
+    ...new Set(configured.length ? configured : DEFAULT_WATCHLIST)
   ].slice(0, 25);
 
   const settled = await Promise.allSettled(
-    symbols.map(symbol =>
-      yahooChart(symbol, "6mo", "1d")
-    )
+    symbols.map(s => yahooChart(s, "6mo", "1d"))
   );
 
   const groups = {
@@ -814,35 +781,32 @@ async function opportunityScan(env) {
 
   const errors = [];
 
-  settled.forEach((result, index) => {
-    if (result.status === "rejected") {
+  settled.forEach((res, i) => {
+    if (res.status === "rejected") {
       errors.push({
-        symbol: symbols[index],
-        message:
-          result.reason?.message ||
-          "Veri alınamadı"
+        symbol: symbols[i],
+        message: res.reason?.message || "Veri alınamadı"
       });
       return;
     }
 
-    const item = analyzeHistory(result.value);
+    const item = analyzeHistory(res.value);
 
     if (!item) {
       errors.push({
-        symbol: symbols[index],
+        symbol: symbols[i],
         message: "Yeterli geçmiş fiyat verisi yok"
       });
       return;
     }
 
-    const group =
+    groups[
       item.signalType === "opportunity"
         ? "opportunities"
         : item.signalType === "risk"
           ? "risk"
-          : "watch";
-
-    groups[group].push(item);
+          : "watch"
+    ].push(item);
   });
 
   return {
@@ -856,13 +820,14 @@ async function opportunityScan(env) {
     risk: groups.risk,
     errors,
     message:
-      "Teknik tarama yaklaşık 6 aylık günlük fiyat geçmişine dayanır. Fiyatlar gecikmeli olabilir; sonuçlar kesin alım/satım tavsiyesi değildir."
+      "Teknik tarama yaklaşık 6 aylık günlük fiyat geçmişine dayanır. " +
+      "Fiyatlar gecikmeli olabilir; sonuçlar kesin alım/satım tavsiyesi değildir."
   };
 }
 
-// ============================================================
-// API ROUTER
-// ============================================================
+// --------------------------------------------------
+// API YÖNLENDİRME
+// --------------------------------------------------
 
 export default {
   async fetch(request, env) {
@@ -880,73 +845,47 @@ export default {
     }
 
     try {
-      if (
-        url.pathname === "/api/status" &&
-        request.method === "GET"
-      ) {
+      if (url.pathname === "/api/status") {
         return json({
           app: "VESTRA",
-          version: "4.2.0",
+          version: "4.3.0",
           status: "online",
           databaseConnected: !!env.DB,
           liveDataConnected: "checked_on_request",
-
           modules: {
             bist: "Yahoo Finance (gecikmeli olabilir)",
-            funds: "TEFAS + son başarılı veri önbelleği",
+            funds: "TEFAS + fonfiyat.com.tr yedek kaynak",
             currency: "TurkishLiraRates",
             opportunities: "6 aylık günlük teknik tarama",
             realEstate: "manuel takip"
           },
-
-          message: "VESTRA API hazır."
+          message: "VESTRA 4.3 API hazır."
         });
       }
 
-      if (
-        url.pathname === "/api/market" &&
-        request.method === "GET"
-      ) {
+      if (url.pathname === "/api/market" && request.method === "GET") {
         return json(await marketData());
       }
 
-      if (
-        url.pathname === "/api/stock" &&
-        request.method === "GET"
-      ) {
-        return json(
-          await stockData(
-            url.searchParams.get("symbol")
-          )
-        );
+      if (url.pathname === "/api/stock" && request.method === "GET") {
+        return json(await stockData(url.searchParams.get("symbol")));
       }
 
-      if (
-        url.pathname === "/api/opportunities" &&
-        request.method === "GET"
-      ) {
+      if (url.pathname === "/api/opportunities" && request.method === "GET") {
         return json(await opportunityScan(env));
       }
 
-      // FON LİSTESİ
-      if (
-        url.pathname === "/api/funds" &&
-        request.method === "GET"
-      ) {
+      if (url.pathname === "/api/funds" && request.method === "GET") {
         const result = await getTefasFunds();
 
-        const query = (
-          url.searchParams.get("search") || ""
-        )
+        const q = (url.searchParams.get("search") || "")
           .trim()
           .toLocaleUpperCase("tr-TR");
 
-        const funds = query
-          ? result.funds.filter(fund =>
-              fund.code.includes(query) ||
-              fund.name
-                .toLocaleUpperCase("tr-TR")
-                .includes(query)
+        const funds = q
+          ? result.funds.filter(f =>
+              f.code.includes(q) ||
+              f.name.toLocaleUpperCase("tr-TR").includes(q)
             )
           : result.funds;
 
@@ -957,14 +896,8 @@ export default {
         });
       }
 
-      // TEK FON SORGUSU
-      if (
-        url.pathname === "/api/fund" &&
-        request.method === "GET"
-      ) {
-        const code = (
-          url.searchParams.get("code") || ""
-        )
+      if (url.pathname === "/api/fund" && request.method === "GET") {
+        const code = (url.searchParams.get("code") || "")
           .trim()
           .toUpperCase();
 
@@ -976,10 +909,7 @@ export default {
         }
 
         const result = await getTefasFunds();
-
-        const fund = result.funds.find(
-          item => item.code === code
-        );
+        const fund = result.funds.find(f => f.code === code);
 
         if (!fund) {
           return json({
@@ -990,9 +920,9 @@ export default {
 
         return json({
           ...fund,
-          source: "TEFAS",
+          source: result.source,
           fetchedAt: result.fetchedAt,
-          stale: result.stale || false
+          stale: !!result.stale
         });
       }
 
@@ -1012,12 +942,10 @@ export default {
         { status: 500 }
       );
 
-    } catch (error) {
+    } catch (e) {
       return json({
         status: "error",
-        message:
-          error?.message ||
-          "Beklenmeyen sunucu hatası."
+        message: e?.message || "Beklenmeyen sunucu hatası."
       }, 502);
     }
   }
