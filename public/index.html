@@ -7,816 +7,286 @@
 <meta name="theme-color" content="#0b1220">
 <title>VESTRA | Investment Intelligence</title>
 <link rel="manifest" href="/manifest.json">
-
 <style>
-:root{
-  --bg:#080e19;
-  --panel:#111c2c;
-  --panel2:#162438;
-  --border:#263951;
-  --text:#edf3fa;
-  --muted:#91a3b8;
-  --green:#35bd91;
-  --gold:#e5b96b;
-  --red:#ef7777;
-  --blue:#6ba9e8;
-}
+:root{--bg:#080e19;--panel:#111c2c;--border:#263951;--text:#edf3fa;--muted:#91a3b8;--green:#35bd91;--gold:#e5b96b;--red:#ef7777;--blue:#6ba9e8}
 *{box-sizing:border-box}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-}
-header{
-  padding:22px 18px 16px;
-  background:#0b1220;
-  border-bottom:1px solid var(--border);
-  position:sticky;
-  top:0;
-  z-index:10;
-}
-.header-top{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-}
-.logo{
-  font-size:27px;
-  font-weight:900;
-  letter-spacing:2px;
-}
-.logo span{color:var(--green)}
-.status{
-  color:var(--green);
-  font-size:11px;
-  margin-top:5px;
-}
-button{
-  border:0;
-  border-radius:9px;
-  padding:11px 14px;
-  background:var(--green);
-  color:#06130f;
-  font-weight:700;
-  cursor:pointer;
-}
-button.secondary{
-  background:#263951;
-  color:var(--text);
-}
-button.danger{
-  background:#512b35;
-  color:#ffd9df;
-}
-button.small{
-  padding:7px 10px;
-  font-size:12px;
-}
-nav{
-  display:flex;
-  gap:8px;
-  overflow-x:auto;
-  padding:12px 0 2px;
-  scrollbar-width:none;
-}
-nav button{
-  flex-shrink:0;
-  background:#17263a;
-  color:#b8c8d9;
-  font-size:12px;
-  padding:10px 13px;
-}
-nav button.active{
-  background:var(--green);
-  color:#06130f;
-}
-main{
-  max-width:1100px;
-  margin:auto;
-  padding:18px;
-}
-.page{display:none}
-.page.active{display:block}
-.section-title{
-  font-size:19px;
-  font-weight:800;
-  margin:8px 0 14px;
-}
-.sub{
-  color:var(--muted);
-  font-size:12px;
-  line-height:1.5;
-}
-.grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:11px;
-}
-.card{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:14px;
-  padding:15px;
-  min-width:0;
-}
-.card h3{
-  margin:0 0 9px;
-  font-size:13px;
-  color:#bdccdc;
-}
-.price{
-  font-size:20px;
-  font-weight:800;
-  margin:5px 0;
-  overflow-wrap:anywhere;
-}
-.green{color:var(--green)}
-.gold{color:var(--gold)}
-.red{color:var(--red)}
-.blue{color:var(--blue)}
-.market-meta{
-  margin-top:14px;
-  color:var(--muted);
-  font-size:11px;
-}
-.panel{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:14px;
-  padding:17px;
-  margin-bottom:14px;
-}
-.panel h2{
-  font-size:16px;
-  margin:0 0 14px;
-}
-label{
-  display:block;
-  font-size:12px;
-  color:#aabbd0;
-  margin:12px 0 6px;
-}
-input,select{
-  width:100%;
-  padding:12px;
-  background:#091321;
-  color:var(--text);
-  border:1px solid #30445d;
-  border-radius:9px;
-  font-size:14px;
-  outline:none;
-}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:22px 18px 16px;background:#0b1220;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+.header-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-size:27px;font-weight:900;letter-spacing:2px}.logo span{color:var(--green)}
+.status{color:var(--green);font-size:11px;margin-top:5px}
+button{border:0;border-radius:9px;padding:11px 14px;background:var(--green);color:#06130f;font-weight:700;cursor:pointer}
+button.secondary{background:#263951;color:var(--text)}
+button.danger{background:#512b35;color:#ffd9df}
+button.small{padding:7px 10px;font-size:12px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
+nav button{flex-shrink:0;background:#17263a;color:#b8c8d9;font-size:12px;padding:10px 13px}
+nav button.active{background:var(--green);color:#06130f}
+main{max-width:1100px;margin:auto;padding:18px}
+.page{display:none}.page.active{display:block}
+.section-title{font-size:19px;font-weight:800;margin:8px 0 14px}
+.sub{color:var(--muted);font-size:12px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:15px;min-width:0}
+.card h3{margin:0 0 9px;font-size:13px;color:#bdccdc}
+.price{font-size:20px;font-weight:800;margin:5px 0;overflow-wrap:anywhere}
+.green{color:var(--green)}.gold{color:var(--gold)}.red{color:var(--red)}.blue{color:var(--blue)}
+.market-meta{margin-top:14px;color:var(--muted);font-size:11px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:17px;margin-bottom:14px}
+.panel h2{font-size:16px;margin:0 0 14px}
+label{display:block;font-size:12px;color:#aabbd0;margin:12px 0 6px}
+input,select{width:100%;padding:12px;background:#091321;color:var(--text);border:1px solid #30445d;border-radius:9px;font-size:14px;outline:none}
 input:focus,select:focus{border-color:var(--green)}
-.form-grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:10px;
-}
-.result{
-  background:#0b1922;
-  border:1px solid #285341;
-  border-radius:12px;
-  padding:15px;
-  margin-top:14px;
-}
-.result strong{
-  font-size:23px;
-  color:var(--green);
-}
-.actions{
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
-  margin-top:13px;
-}
-table{
-  width:100%;
-  border-collapse:collapse;
-  font-size:12px;
-}
-th,td{
-  text-align:left;
-  padding:11px 8px;
-  border-bottom:1px solid var(--border);
-}
-th{color:var(--muted);font-weight:600}
-.table-wrap{overflow-x:auto}
-.empty{
-  color:var(--muted);
-  padding:18px 4px;
-  text-align:center;
-  font-size:13px;
-}
-.notice{
-  border-left:3px solid var(--gold);
-  background:#1d1b17;
-  padding:12px;
-  border-radius:7px;
-  color:#d8c7a6;
-  font-size:12px;
-  line-height:1.5;
-  margin:12px 0;
-}
-.stat-row{
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  padding:10px 0;
-  border-bottom:1px solid var(--border);
-  font-size:13px;
-}
-footer{
-  color:#71849a;
-  text-align:center;
-  padding:30px 15px;
-  font-size:11px;
-}
-@media(min-width:700px){
-  .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .form-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
-@media(max-width:390px){
-  main{padding:12px}
-  .grid{gap:8px}
-  .card{padding:12px}
-  .price{font-size:17px}
-}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.result{background:#0b1922;border:1px solid #285341;border-radius:12px;padding:15px;margin-top:14px}
+.result strong{font-size:23px;color:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:600}.table-wrap{overflow-x:auto}
+.empty{color:var(--muted);padding:18px 4px;text-align:center;font-size:13px}
+.notice{border-left:3px solid var(--gold);background:#1d1b17;padding:12px;border-radius:7px;color:#d8c7a6;font-size:12px;line-height:1.5;margin:12px 0}
+.stat-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+footer{color:#71849a;text-align:center;padding:30px 15px;font-size:11px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.form-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:390px){main{padding:12px}.grid{gap:8px}.card{padding:12px}.price{font-size:17px}}
 </style>
 </head>
-
 <body>
-
 <header>
-  <div class="header-top">
-    <div>
-      <div class="logo">VES<span>TRA</span></div>
-      <div class="status">● INVESTMENT INTELLIGENCE</div>
-    </div>
-    <button class="small secondary" onclick="refreshAll()">↻ Yenile</button>
-  </div>
-
-  <nav id="navigation">
-    <button class="active" data-page="overview">Genel Bakış</button>
-    <button data-page="bist">BIST</button>
-    <button data-page="funds">Fonlar</button>
-    <button data-page="land">Arsa / Tarla</button>
-    <button data-page="housing">Konut</button>
-    <button data-page="currency">Döviz / Metal</button>
-    <button data-page="portfolio">Portföyüm</button>
-    <button data-page="compare">Karşılaştırma</button>
-  </nav>
+<div class="header-top">
+<div><div class="logo">VES<span>TRA</span></div><div class="status">● INVESTMENT INTELLIGENCE</div></div>
+<button class="small secondary" onclick="refreshAll()">↻ Yenile</button>
+</div>
+<nav>
+<button class="active" data-page="overview">Genel Bakış</button>
+<button data-page="bist">BIST</button>
+<button data-page="funds">Fonlar</button>
+<button data-page="land">Arsa / Tarla</button>
+<button data-page="housing">Konut</button>
+<button data-page="currency">Döviz / Metal</button>
+<button data-page="portfolio">Portföyüm</button>
+<button data-page="compare">Karşılaştırma</button>
+</nav>
 </header>
-
 <main>
 
-<!-- GENEL BAKIŞ -->
 <section class="page active" id="overview">
-  <div class="section-title">Piyasa Özeti</div>
-  <div class="grid" id="marketCards">
-    <div class="card"><h3>USD / TRY</h3><div class="price">Yükleniyor...</div></div>
-    <div class="card"><h3>EUR / TRY</h3><div class="price">Yükleniyor...</div></div>
-    <div class="card"><h3>Gram Altın</h3><div class="price">Yükleniyor...</div></div>
-    <div class="card"><h3>Gram Gümüş</h3><div class="price">Yükleniyor...</div></div>
-  </div>
-  <div class="market-meta" id="marketMeta">Piyasa verileri bekleniyor.</div>
-
-  <div class="panel" style="margin-top:20px">
-    <h2>Yatırım Getiri Hesaplayıcı</h2>
-    <div class="form-grid">
-      <div>
-        <label>Yatırım Tutarı (TL)</label>
-        <input id="calcAmount" type="number" value="100000" min="0">
-      </div>
-      <div>
-        <label>Yıllık Beklenen Getiri (%)</label>
-        <input id="calcRate" type="number" value="35" step="0.1">
-      </div>
-      <div>
-        <label>Vade</label>
-        <select id="calcMonths">
-          <option value="3">3 Ay</option>
-          <option value="6">6 Ay</option>
-          <option value="12" selected>12 Ay</option>
-          <option value="24">24 Ay</option>
-          <option value="36">36 Ay</option>
-          <option value="60">60 Ay</option>
-        </select>
-      </div>
-    </div>
-    <button style="width:100%;margin-top:14px" onclick="calculate()">Getiriyi Hesapla</button>
-    <div class="result" id="calcResult">
-      <div class="sub">Tahmini dönem sonu tutarı</div>
-      <strong>— TL</strong>
-    </div>
-    <div class="sub" style="margin-top:9px">Hesaplama yıllık bileşik getiri varsayımına dayanır. Vergi, komisyon ve enflasyon dahil değildir.</div>
-  </div>
-
-  <div class="section-title" style="margin-top:24px">VESTRA Yatırım Alanları</div>
-  <div class="grid">
-    <div class="card"><h3>BIST Hisseleri</h3><div class="sub">Hisse fiyatı ve şirket analizi</div></div>
-    <div class="card"><h3>TEFAS Fonları</h3><div class="sub">Fon karşılaştırma ve takip</div></div>
-    <div class="card"><h3>Arsa / Tarla</h3><div class="sub">Metrekare ve değer artışı</div></div>
-    <div class="card"><h3>Konut</h3><div class="sub">Bölgesel fiyat ve kira getirisi</div></div>
-  </div>
+<div class="section-title">Piyasa Özeti</div>
+<div class="grid" id="marketCards"><div class="card"><h3>Piyasa verileri</h3><div class="price">Yükleniyor...</div></div></div>
+<div class="market-meta" id="marketMeta">Piyasa verileri bekleniyor.</div>
+<div class="panel" style="margin-top:20px">
+<h2>Yatırım Getiri Hesaplayıcı</h2>
+<div class="form-grid">
+<div><label>Yatırım Tutarı (TL)</label><input id="calcAmount" type="number" value="100000" min="0"></div>
+<div><label>Yıllık Beklenen Getiri (%)</label><input id="calcRate" type="number" value="35" step="0.1"></div>
+<div><label>Vade</label><select id="calcMonths"><option value="3">3 Ay</option><option value="6">6 Ay</option><option value="12" selected>12 Ay</option><option value="24">24 Ay</option><option value="36">36 Ay</option><option value="60">60 Ay</option></select></div>
+</div>
+<button style="width:100%;margin-top:14px" onclick="calculate()">Getiriyi Hesapla</button>
+<div class="result" id="calcResult"><div class="sub">Tahmini dönem sonu tutarı</div><strong>— TL</strong></div>
+<div class="sub" style="margin-top:9px">Yıllık bileşik getiri varsayımıdır. Vergi, komisyon ve enflasyon dahil değildir.</div>
+</div>
+<div class="section-title">VESTRA Yatırım Alanları</div>
+<div class="grid">
+<div class="card"><h3>BIST Hisseleri</h3><div class="sub">Hisse fiyatı ve şirket analizi</div></div>
+<div class="card"><h3>TEFAS Fonları</h3><div class="sub">Fon karşılaştırma ve takip</div></div>
+<div class="card"><h3>Arsa / Tarla</h3><div class="sub">Metrekare ve değer artışı</div></div>
+<div class="card"><h3>Konut</h3><div class="sub">Bölgesel fiyat ve kira getirisi</div></div>
+</div>
 </section>
 
-<!-- BIST -->
 <section class="page" id="bist">
-  <div class="section-title">BIST Hisse Analizi</div>
-  <div class="panel">
-    <h2>Hisse Sorgula</h2>
-    <label>Hisse kodu</label>
-    <input id="stockSymbol" placeholder="Örn: THYAO">
-    <button style="width:100%;margin-top:12px" onclick="getStock()">Hisse Verisini Getir</button>
-    <div id="stockResult" class="result" style="display:none"></div>
-    <div class="notice">Hisse verisi, desteklenen üçüncü taraf veri kaynağından alınmaya çalışılır. Veri gelmezse canlı fiyat gösterilmez. Yatırım tavsiyesi değildir.</div>
-  </div>
-  <div class="panel">
-    <h2>Portföye Hisse Ekle</h2>
-    <div class="form-grid">
-      <div><label>Hisse kodu</label><input id="stockName" placeholder="THYAO"></div>
-      <div><label>Adet</label><input id="stockQty" type="number" min="0" step="any"></div>
-      <div><label>Alış fiyatı (TL)</label><input id="stockBuy" type="number" min="0" step="any"></div>
-    </div>
-    <button style="width:100%;margin-top:14px" onclick="addAsset('BIST')">Portföye Ekle</button>
-  </div>
+<div class="section-title">BIST Hisse Analizi</div>
+<div class="panel"><h2>Hisse Sorgula</h2><label>Hisse kodu</label><input id="stockSymbol" placeholder="Örn: THYAO">
+<button style="width:100%;margin-top:12px" onclick="getStock()">Hisse Verisini Getir</button>
+<div id="stockResult" class="result" style="display:none"></div>
+<div class="notice">Canlı fiyat yalnızca veri kaynağı yanıt verirse gösterilir. Yatırım tavsiyesi değildir.</div></div>
+<div class="panel"><h2>Portföye Hisse Ekle</h2>
+<div class="form-grid"><div><label>Hisse kodu</label><input id="stockName" placeholder="THYAO"></div><div><label>Adet</label><input id="stockQty" type="number" min="0" step="any"></div><div><label>Alış fiyatı (TL)</label><input id="stockBuy" type="number" min="0" step="any"></div></div>
+<button style="width:100%;margin-top:14px" onclick="addAsset('BIST')">Portföye Ekle</button></div>
 </section>
 
-<!-- FONLAR -->
 <section class="page" id="funds">
-  <div class="section-title">TEFAS / Yatırım Fonları</div>
-  <div class="notice">Fon fiyatları ve getirileri şu anda otomatik canlı veri olarak doğrulanmıyor. Aşağıdaki alanlara fon bilgilerini kendin girebilir ve portföyünde takip edebilirsin.</div>
-  <div class="panel">
-    <h2>Fon Ekle</h2>
-    <label>Fon kodu / adı</label>
-    <input id="fundName" placeholder="Örn: AFA">
-    <div class="form-grid">
-      <div><label>Adet</label><input id="fundQty" type="number" step="any"></div>
-      <div><label>Alış fiyatı (TL)</label><input id="fundBuy" type="number" step="any"></div>
-    </div>
-    <button style="width:100%;margin-top:14px" onclick="addAsset('FON')">Fonu Portföye Ekle</button>
-  </div>
+<div class="section-title">TEFAS / Yatırım Fonları</div>
+<div class="notice">Fon fiyatları otomatik canlı veri olarak henüz doğrulanmıyor. Bilgileri manuel girerek portföyünde takip edebilirsin.</div>
+<div class="panel"><h2>Fon Ekle</h2><label>Fon kodu / adı</label><input id="fundName" placeholder="Örn: AFA">
+<div class="form-grid"><div><label>Adet</label><input id="fundQty" type="number" step="any"></div><div><label>Alış fiyatı (TL)</label><input id="fundBuy" type="number" step="any"></div></div>
+<button style="width:100%;margin-top:14px" onclick="addAsset('FON')">Fonu Portföye Ekle</button></div>
 </section>
 
-<!-- ARSA -->
 <section class="page" id="land">
-  <div class="section-title">Arsa / Tarla Analizi</div>
-  <div class="panel">
-    <h2>Gayrimenkul Yatırımı Ekle</h2>
-    <label>Gayrimenkul adı / bölge</label>
-    <input id="landName" placeholder="Örn: Silivri - Tarla">
-    <div class="form-grid">
-      <div><label>Alan (m²)</label><input id="landArea" type="number" step="any"></div>
-      <div><label>Toplam alış bedeli (TL)</label><input id="landCost" type="number" step="any"></div>
-      <div><label>Güncel toplam değer (TL)</label><input id="landCurrent" type="number" step="any"></div>
-    </div>
-    <button style="width:100%;margin-top:14px" onclick="addProperty('ARSA')">Portföye Ekle</button>
-  </div>
-  <div class="panel">
-    <h2>Metrekare Değer Hesabı</h2>
-    <div class="form-grid">
-      <div><label>Toplam bedel (TL)</label><input id="landCalcCost" type="number"></div>
-      <div><label>Alan (m²)</label><input id="landCalcArea" type="number"></div>
-    </div>
-    <button style="width:100%;margin-top:12px" onclick="calculateM2()">m² Fiyatını Hesapla</button>
-    <div id="m2Result" class="result">Sonuç bekleniyor.</div>
-  </div>
+<div class="section-title">Arsa / Tarla Analizi</div>
+<div class="panel"><h2>Gayrimenkul Yatırımı Ekle</h2><label>Gayrimenkul adı / bölge</label><input id="landName" placeholder="Örn: Silivri - Tarla">
+<div class="form-grid"><div><label>Alan (m²)</label><input id="landArea" type="number" step="any"></div><div><label>Toplam alış bedeli (TL)</label><input id="landCost" type="number" step="any"></div><div><label>Güncel toplam değer (TL)</label><input id="landCurrent" type="number" step="any"></div></div>
+<button style="width:100%;margin-top:14px" onclick="addProperty('ARSA')">Portföye Ekle</button></div>
+<div class="panel"><h2>Metrekare Değer Hesabı</h2><div class="form-grid"><div><label>Toplam bedel (TL)</label><input id="landCalcCost" type="number"></div><div><label>Alan (m²)</label><input id="landCalcArea" type="number"></div></div>
+<button style="width:100%;margin-top:12px" onclick="calculateM2()">m² Fiyatını Hesapla</button><div id="m2Result" class="result">Sonuç bekleniyor.</div></div>
 </section>
 
-<!-- KONUT -->
 <section class="page" id="housing">
-  <div class="section-title">Konut Yatırımı</div>
-  <div class="panel">
-    <h2>Konut Ekle</h2>
-    <label>Proje / bölge adı</label>
-    <input id="homeName" placeholder="Örn: Arnavutköy - Daire">
-    <div class="form-grid">
-      <div><label>Alış bedeli (TL)</label><input id="homeCost" type="number"></div>
-      <div><label>Güncel tahmini değer (TL)</label><input id="homeCurrent" type="number"></div>
-      <div><label>Aylık kira (TL)</label><input id="homeRent" type="number"></div>
-    </div>
-    <button style="width:100%;margin-top:14px" onclick="addProperty('KONUT')">Portföye Ekle</button>
-  </div>
-  <div class="panel">
-    <h2>Kira Getirisi Hesaplama</h2>
-    <div class="form-grid">
-      <div><label>Konut değeri (TL)</label><input id="rentValue" type="number"></div>
-      <div><label>Aylık kira (TL)</label><input id="rentMonthly" type="number"></div>
-    </div>
-    <button style="width:100%;margin-top:12px" onclick="calculateRent()">Kira Getirisini Hesapla</button>
-    <div id="rentResult" class="result">Sonuç bekleniyor.</div>
-  </div>
+<div class="section-title">Konut Yatırımı</div>
+<div class="panel"><h2>Konut Ekle</h2><label>Proje / bölge adı</label><input id="homeName" placeholder="Örn: Arnavutköy - Daire">
+<div class="form-grid"><div><label>Alış bedeli (TL)</label><input id="homeCost" type="number"></div><div><label>Güncel tahmini değer (TL)</label><input id="homeCurrent" type="number"></div><div><label>Aylık kira (TL)</label><input id="homeRent" type="number"></div></div>
+<button style="width:100%;margin-top:14px" onclick="addProperty('KONUT')">Portföye Ekle</button></div>
+<div class="panel"><h2>Kira Getirisi Hesaplama</h2><div class="form-grid"><div><label>Konut değeri (TL)</label><input id="rentValue" type="number"></div><div><label>Aylık kira (TL)</label><input id="rentMonthly" type="number"></div></div>
+<button style="width:100%;margin-top:12px" onclick="calculateRent()">Kira Getirisini Hesapla</button><div id="rentResult" class="result">Sonuç bekleniyor.</div></div>
 </section>
 
-<!-- DÖVİZ -->
 <section class="page" id="currency">
-  <div class="section-title">Döviz ve Değerli Metaller</div>
-  <div class="grid" id="currencyCards">
-    <div class="card"><h3>USD</h3><div class="price">—</div></div>
-    <div class="card"><h3>EUR</h3><div class="price">—</div></div>
-    <div class="card"><h3>Gram Altın</h3><div class="price">—</div></div>
-    <div class="card"><h3>Gram Gümüş</h3><div class="price">—</div></div>
-  </div>
-  <div class="market-meta" id="currencyMeta"></div>
-  <div class="panel" style="margin-top:18px">
-    <h2>Döviz / Metal Portföye Ekle</h2>
-    <div class="form-grid">
-      <div><label>Varlık</label>
-        <select id="currencyName">
-          <option>USD</option><option>EUR</option><option>GBP</option>
-          <option>GRAM ALTIN</option><option>GRAM GÜMÜŞ</option>
-        </select>
-      </div>
-      <div><label>Miktar</label><input id="currencyQty" type="number" step="any"></div>
-      <div><label>Alış fiyatı (TL)</label><input id="currencyBuy" type="number" step="any"></div>
-    </div>
-    <button style="width:100%;margin-top:14px" onclick="addAsset('DÖVİZ / METAL')">Portföye Ekle</button>
-  </div>
+<div class="section-title">Döviz ve Değerli Metaller</div>
+<div class="grid" id="currencyCards"><div class="card"><h3>Fiyatlar</h3><div class="price">Yükleniyor...</div></div></div>
+<div class="market-meta" id="currencyMeta"></div>
+<div class="panel" style="margin-top:18px"><h2>Döviz / Metal Portföye Ekle</h2>
+<div class="form-grid"><div><label>Varlık</label><select id="currencyName"><option>USD</option><option>EUR</option><option>GBP</option><option>CHF</option><option>GRAM ALTIN</option><option>GRAM GÜMÜŞ</option><option>ONS ALTIN</option><option>ÇEYREK ALTIN</option></select></div><div><label>Miktar</label><input id="currencyQty" type="number" step="any"></div><div><label>Alış fiyatı (TL)</label><input id="currencyBuy" type="number" step="any"></div></div>
+<button style="width:100%;margin-top:14px" onclick="addAsset('DÖVİZ / METAL')">Portföye Ekle</button></div>
 </section>
 
-<!-- PORTFÖY -->
 <section class="page" id="portfolio">
-  <div class="section-title">Yatırım Portföyüm</div>
-  <div class="grid" style="margin-bottom:14px">
-    <div class="card"><h3>Toplam Alış Tutarı</h3><div class="price" id="totalCost">0 TL</div></div>
-    <div class="card"><h3>Güncel Değer</h3><div class="price" id="totalCurrent">0 TL</div></div>
-    <div class="card"><h3>Toplam Kâr / Zarar</h3><div class="price" id="totalProfit">0 TL</div></div>
-    <div class="card"><h3>Getiri Oranı</h3><div class="price" id="totalReturn">%0</div></div>
-  </div>
-  <div class="panel">
-    <h2>Varlıklarım</h2>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Varlık</th><th>Tür</th><th>Alış</th><th>Güncel</th><th>İşlem</th></tr></thead>
-        <tbody id="portfolioRows"></tbody>
-      </table>
-    </div>
-    <div id="portfolioEmpty" class="empty">Henüz portföye varlık eklenmedi.</div>
-  </div>
-  <div class="notice">Bu sürümde portföy verileri bu cihazın tarayıcısında saklanır. Henüz iki kullanıcı arasında ortak senkronizasyon yapılmaz.</div>
-  <button class="secondary" onclick="exportPortfolio()">Portföyü Dışa Aktar</button>
+<div class="section-title">Yatırım Portföyüm</div>
+<div class="grid" style="margin-bottom:14px">
+<div class="card"><h3>Toplam Alış Tutarı</h3><div class="price" id="totalCost">0 TL</div></div>
+<div class="card"><h3>Güncel Değer</h3><div class="price" id="totalCurrent">0 TL</div></div>
+<div class="card"><h3>Toplam Kâr / Zarar</h3><div class="price" id="totalProfit">0 TL</div></div>
+<div class="card"><h3>Getiri Oranı</h3><div class="price" id="totalReturn">%0</div></div>
+</div>
+<div class="panel"><h2>Varlıklarım</h2><div class="table-wrap"><table><thead><tr><th>Varlık</th><th>Tür</th><th>Alış</th><th>Güncel</th><th>İşlem</th></tr></thead><tbody id="portfolioRows"></tbody></table></div><div id="portfolioEmpty" class="empty">Henüz portföye varlık eklenmedi.</div></div>
+<div class="notice">Portföy verileri bu cihazın tarayıcısında saklanır. İki kullanıcı arasında ortak senkronizasyon henüz etkin değildir.</div>
+<button class="secondary" onclick="exportPortfolio()">Portföyü Dışa Aktar</button>
 </section>
 
-<!-- KARŞILAŞTIRMA -->
 <section class="page" id="compare">
-  <div class="section-title">Yatırım Karşılaştırma Motoru</div>
-  <div class="panel">
-    <h2>İki Yatırım Senaryosunu Karşılaştır</h2>
-    <label>Yatırım tutarı (TL)</label>
-    <input id="compareAmount" type="number" value="100000">
-    <div class="form-grid">
-      <div><label>Yatırım A yıllık getiri (%)</label><input id="rateA" type="number" value="30"></div>
-      <div><label>Yatırım B yıllık getiri (%)</label><input id="rateB" type="number" value="40"></div>
-      <div><label>Vade (ay)</label>
-        <select id="compareMonths">
-          <option value="3">3 Ay</option>
-          <option value="6">6 Ay</option>
-          <option value="12" selected>12 Ay</option>
-          <option value="24">24 Ay</option>
-          <option value="36">36 Ay</option>
-          <option value="60">60 Ay</option>
-        </select>
-      </div>
-    </div>
-    <button style="width:100%;margin-top:14px" onclick="compareInvestments()">Karşılaştırmayı Hesapla</button>
-    <div id="compareResult" class="result">Sonuç bekleniyor.</div>
-  </div>
-  <div class="notice">Bu hesaplama girilen varsayımsal yıllık getirilere dayanır. Gelecekteki getiriyi garanti etmez ve yatırım tavsiyesi değildir.</div>
+<div class="section-title">Yatırım Karşılaştırma Motoru</div>
+<div class="panel"><h2>İki Yatırım Senaryosunu Karşılaştır</h2><label>Yatırım tutarı (TL)</label><input id="compareAmount" type="number" value="100000">
+<div class="form-grid"><div><label>Yatırım A yıllık getiri (%)</label><input id="rateA" type="number" value="30"></div><div><label>Yatırım B yıllık getiri (%)</label><input id="rateB" type="number" value="40"></div><div><label>Vade (ay)</label><select id="compareMonths"><option value="3">3 Ay</option><option value="6">6 Ay</option><option value="12" selected>12 Ay</option><option value="24">24 Ay</option><option value="36">36 Ay</option><option value="60">60 Ay</option></select></div></div>
+<button style="width:100%;margin-top:14px" onclick="compareInvestments()">Karşılaştırmayı Hesapla</button><div id="compareResult" class="result">Sonuç bekleniyor.</div></div>
+<div class="notice">Hesaplama varsayımsal getirilere dayanır. Gelecekteki getiriyi garanti etmez ve yatırım tavsiyesi değildir.</div>
 </section>
-
 </main>
-
-<footer>
-  VESTRA Investment Intelligence · Kişisel yatırım takip sistemi<br>
-  Veriler yatırım tavsiyesi değildir. Yatırım kararları kullanıcı sorumluluğundadır.
-</footer>
+<footer>VESTRA Investment Intelligence · Kişisel yatırım takip sistemi<br>Veriler yatırım tavsiyesi değildir. Yatırım kararları kullanıcı sorumluluğundadır.</footer>
 
 <script>
-const money = value =>
-  new Intl.NumberFormat("tr-TR",{
-    style:"currency",currency:"TRY",maximumFractionDigits:2
-  }).format(Number(value)||0);
-
-const number = value => Number(value)||0;
-
-let marketData = null;
+const money=v=>new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:2}).format(Number(v)||0);
+const number=v=>Number(v)||0;
+let marketData=null;
 
 function showPage(page){
-  document.querySelectorAll(".page").forEach(el=>el.classList.remove("active"));
-  document.querySelectorAll("nav button").forEach(el=>el.classList.remove("active"));
-  document.getElementById(page).classList.add("active");
-  document.querySelector(`nav button[data-page="${page}"]`).classList.add("active");
-  if(page==="portfolio") renderPortfolio();
+ document.querySelectorAll(".page").forEach(e=>e.classList.remove("active"));
+ document.querySelectorAll("nav button").forEach(e=>e.classList.remove("active"));
+ document.getElementById(page).classList.add("active");
+ document.querySelector(`nav button[data-page="${page}"]`).classList.add("active");
+ if(page==="portfolio")renderPortfolio();
 }
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 
-document.querySelectorAll("nav button").forEach(btn=>{
-  btn.addEventListener("click",()=>showPage(btn.dataset.page));
-});
-
-function getValue(obj){
-  if(obj===null || obj===undefined) return null;
-  if(typeof obj==="number") return obj;
-  if(typeof obj==="string"){
-    const parsed=Number(obj.replace(",","."));
-    return Number.isFinite(parsed)?parsed:null;
-  }
-  if(typeof obj==="object"){
-    return getValue(obj.satis ?? obj.alis ?? obj.price ?? obj.value);
-  }
-  return null;
+function getValue(v){
+ if(v===null||v===undefined)return null;
+ if(typeof v==="number")return Number.isFinite(v)?v:null;
+ if(typeof v==="string"){const n=Number(v.replace(",", "."));return Number.isFinite(n)?n:null}
+ if(typeof v==="object")return getValue(v.satis??v.alis??v.price??v.value);
+ return null;
 }
-
-function findMarketValue(data, names){
-  for(const name of names){
-    const parts=name.split(".");
-    let value=data;
-    for(const part of parts) value=value?.[part];
-    const result=getValue(value);
-    if(result!==null) return result;
-  }
-  return null;
+function findMarketValue(data,path){
+ let v=data;
+ for(const p of path)v=v?.[p];
+ return getValue(v);
 }
-
 function renderMarket(){
-  if(!marketData) return;
-
-  const items=[
-    {name:"USD / TRY",keys:["currencies.USD","USD","usd"]},
-    {name:"EUR / TRY",keys:["currencies.EUR","EUR","eur"]},
-    {name:"GBP / TRY",keys:["currencies.GBP","GBP","gbp"]},
-    {name:"CHF / TRY",keys:["currencies.CHF","CHF","chf"]},
-    {name:"Gram Altın",keys:["metals.gram_altin","metals.gramGold","gram_altin","gramGold"]},
-    {name:"Ons Altın",keys:["metals.ons_altin","metals.onsGold","ons_altin","onsGold"]},
-    {name:"Gram Gümüş",keys:["metals.gram_gumus","metals.gramSilver","gram_gumus","gramSilver"]},
-    {name:"Çeyrek Altın",keys:["metals.ceyrek_altin","metals.quarterGold","ceyrek_altin"]}
-  ];
-
-  const html=items.map(item=>{
-    const value=findMarketValue(marketData,item.keys);
-    return `<div class="card">
-      <h3>${item.name}</h3>
-      <div class="price">${value===null?"Veri yok":money(value)}</div>
-      <div class="sub">${value===null?"Kaynakta bulunamadı":"Son alınan fiyat"}</div>
-    </div>`;
-  }).join("");
-
-  document.getElementById("marketCards").innerHTML=html;
-  document.getElementById("currencyCards").innerHTML=html;
-  const updated=marketData.fetchedAt
-    ?new Date(marketData.fetchedAt).toLocaleString("tr-TR")
-    :"Güncelleme zamanı belirtilmedi";
-  const source=marketData.source||"Piyasa veri kaynağı";
-  document.getElementById("marketMeta").textContent=`Kaynak: ${source} · ${updated}`;
-  document.getElementById("currencyMeta").textContent=`Kaynak: ${source} · ${updated}`;
+ if(!marketData)return;
+ const items=[
+  {name:"USD / TRY",path:["currencies","USD"]},
+  {name:"EUR / TRY",path:["currencies","EUR"]},
+  {name:"GBP / TRY",path:["currencies","GBP"]},
+  {name:"CHF / TRY",path:["currencies","CHF"]},
+  {name:"Gram Altın",path:["metals","GOLD"]},
+  {name:"Ons Altın",path:["metals","ONS"]},
+  {name:"Gram Gümüş",path:["metals","SILVER"]},
+  {name:"Çeyrek Altın",path:["otherPrices","Çeyrek (Yeni)"]}
+ ];
+ const html=items.map(i=>{
+  const v=findMarketValue(marketData,i.path);
+  return `<div class="card"><h3>${i.name}</h3><div class="price">${v===null?"Veri yok":money(v)}</div><div class="sub">${v===null?"Kaynakta bulunamadı":"Son alınan satış fiyatı"}</div></div>`;
+ }).join("");
+ document.getElementById("marketCards").innerHTML=html;
+ document.getElementById("currencyCards").innerHTML=html;
+ const updated=marketData.fetchedAt?new Date(marketData.fetchedAt).toLocaleString("tr-TR"):"Güncelleme zamanı belirtilmedi";
+ const source=marketData.source||"Piyasa veri kaynağı";
+ document.getElementById("marketMeta").textContent=`Kaynak: ${source} · ${updated}`;
+ document.getElementById("currencyMeta").textContent=`Kaynak: ${source} · ${updated}`;
 }
-
 async function loadMarket(){
-  try{
-    const response=await fetch("/api/market",{cache:"no-store"});
-    if(!response.ok) throw new Error("Piyasa verisi alınamadı");
-    marketData=await response.json();
-    renderMarket();
-  }catch(error){
-    document.getElementById("marketMeta").textContent="Piyasa verisi şu anda alınamadı.";
-    document.getElementById("currencyMeta").textContent="Piyasa verisi şu anda alınamadı.";
-  }
+ try{
+  const r=await fetch("/api/market",{cache:"no-store"});
+  if(!r.ok)throw new Error("Piyasa verisi alınamadı");
+  marketData=await r.json();
+  renderMarket();
+ }catch(e){
+  document.getElementById("marketMeta").textContent="Piyasa verisi şu anda alınamadı.";
+  document.getElementById("currencyMeta").textContent="Piyasa verisi şu anda alınamadı.";
+ }
 }
-
 function calculate(){
-  const amount=number(document.getElementById("calcAmount").value);
-  const rate=number(document.getElementById("calcRate").value);
-  const months=number(document.getElementById("calcMonths").value);
-  const result=amount*Math.pow(1+rate/100,months/12);
-  const profit=result-amount;
-  document.getElementById("calcResult").innerHTML=`
-    <div class="sub">Tahmini dönem sonu tutarı</div>
-    <strong>${money(result)}</strong>
-    <div class="stat-row"><span>Başlangıç tutarı</span><b>${money(amount)}</b></div>
-    <div class="stat-row"><span>Tahmini kazanç</span><b class="green">${money(profit)}</b></div>
-    <div class="stat-row"><span>Toplam getiri</span><b class="green">%${amount?((profit/amount)*100).toFixed(2):"0"}</b></div>`;
+ const a=number(document.getElementById("calcAmount").value),r=number(document.getElementById("calcRate").value),m=number(document.getElementById("calcMonths").value);
+ const end=a*Math.pow(1+r/100,m/12),profit=end-a;
+ document.getElementById("calcResult").innerHTML=`<div class="sub">Tahmini dönem sonu tutarı</div><strong>${money(end)}</strong><div class="stat-row"><span>Başlangıç tutarı</span><b>${money(a)}</b></div><div class="stat-row"><span>Tahmini kazanç</span><b class="green">${money(profit)}</b></div><div class="stat-row"><span>Toplam getiri</span><b class="green">%${a?(profit/a*100).toFixed(2):"0"}</b></div>`;
 }
-
 function calculateM2(){
-  const cost=number(document.getElementById("landCalcCost").value);
-  const area=number(document.getElementById("landCalcArea").value);
-  const result=area>0?cost/area:0;
-  document.getElementById("m2Result").innerHTML=
-    area>0?`Metrekare fiyatı: <strong>${money(result)}</strong>`:"Geçerli alan giriniz.";
+ const c=number(document.getElementById("landCalcCost").value),a=number(document.getElementById("landCalcArea").value);
+ document.getElementById("m2Result").innerHTML=a>0?`Metrekare fiyatı: <strong>${money(c/a)}</strong>`:"Geçerli alan giriniz.";
 }
-
 function calculateRent(){
-  const value=number(document.getElementById("rentValue").value);
-  const rent=number(document.getElementById("rentMonthly").value);
-  const annual=rent*12;
-  const rate=value>0?annual/value*100:0;
-  document.getElementById("rentResult").innerHTML=`
-    <div class="stat-row"><span>Yıllık kira</span><b>${money(annual)}</b></div>
-    <div class="stat-row"><span>Brüt kira getirisi</span><b class="green">%${rate.toFixed(2)}</b></div>
-    <div class="stat-row"><span>Amortisman süresi</span><b>${annual>0?(value/annual).toFixed(1)+" yıl":"—"}</b></div>`;
+ const v=number(document.getElementById("rentValue").value),r=number(document.getElementById("rentMonthly").value),annual=r*12,rate=v>0?annual/v*100:0;
+ document.getElementById("rentResult").innerHTML=`<div class="stat-row"><span>Yıllık kira</span><b>${money(annual)}</b></div><div class="stat-row"><span>Brüt kira getirisi</span><b class="green">%${rate.toFixed(2)}</b></div><div class="stat-row"><span>Amortisman süresi</span><b>${annual>0?(v/annual).toFixed(1)+" yıl":"—"}</b></div>`;
 }
-
 function compareInvestments(){
-  const amount=number(document.getElementById("compareAmount").value);
-  const a=number(document.getElementById("rateA").value);
-  const b=number(document.getElementById("rateB").value);
-  const months=number(document.getElementById("compareMonths").value);
-  const resultA=amount*Math.pow(1+a/100,months/12);
-  const resultB=amount*Math.pow(1+b/100,months/12);
-  const winner=resultA>resultB?"Yatırım A":resultB>resultA?"Yatırım B":"İki yatırım eşit";
-  document.getElementById("compareResult").innerHTML=`
-    <div class="stat-row"><span>Yatırım A dönem sonu</span><b>${money(resultA)}</b></div>
-    <div class="stat-row"><span>Yatırım B dönem sonu</span><b>${money(resultB)}</b></div>
-    <div class="stat-row"><span>Aradaki fark</span><b class="green">${money(Math.abs(resultA-resultB))}</b></div>
-    <div style="margin-top:12px">Varsayımlara göre önde olan: <strong class="green">${winner}</strong></div>`;
+ const a=number(document.getElementById("compareAmount").value),ra=number(document.getElementById("rateA").value),rb=number(document.getElementById("rateB").value),m=number(document.getElementById("compareMonths").value);
+ const x=a*Math.pow(1+ra/100,m/12),y=a*Math.pow(1+rb/100,m/12),winner=x>y?"Yatırım A":y>x?"Yatırım B":"İki yatırım eşit";
+ document.getElementById("compareResult").innerHTML=`<div class="stat-row"><span>Yatırım A dönem sonu</span><b>${money(x)}</b></div><div class="stat-row"><span>Yatırım B dönem sonu</span><b>${money(y)}</b></div><div class="stat-row"><span>Aradaki fark</span><b class="green">${money(Math.abs(x-y))}</b></div><div style="margin-top:12px">Varsayımlara göre önde olan: <strong class="green">${winner}</strong></div>`;
 }
-
-function getPortfolio(){
-  try{return JSON.parse(localStorage.getItem("vestra_portfolio")||"[]")}
-  catch{return []}
-}
-function savePortfolio(data){
-  localStorage.setItem("vestra_portfolio",JSON.stringify(data));
-}
-
+function getPortfolio(){try{return JSON.parse(localStorage.getItem("vestra_portfolio")||"[]")}catch{return []}}
+function savePortfolio(d){localStorage.setItem("vestra_portfolio",JSON.stringify(d))}
 function addAsset(type){
-  let name="",qty=0,buy=0;
-
-  if(type==="BIST"){
-    name=document.getElementById("stockName").value.trim().toUpperCase();
-    qty=number(document.getElementById("stockQty").value);
-    buy=number(document.getElementById("stockBuy").value);
-  }
-  if(type==="FON"){
-    name=document.getElementById("fundName").value.trim().toUpperCase();
-    qty=number(document.getElementById("fundQty").value);
-    buy=number(document.getElementById("fundBuy").value);
-  }
-  if(type==="DÖVİZ / METAL"){
-    name=document.getElementById("currencyName").value;
-    qty=number(document.getElementById("currencyQty").value);
-    buy=number(document.getElementById("currencyBuy").value);
-  }
-
-  if(!name||qty<=0||buy<=0){
-    alert("Lütfen tüm alanları doğru şekilde doldur.");
-    return;
-  }
-
-  const data=getPortfolio();
-  data.push({
-    id:Date.now(),
-    type,
-    name,
-    quantity:qty,
-    buyPrice:buy,
-    currentPrice:buy,
-    currentValue:qty*buy
-  });
-  savePortfolio(data);
-  alert("Portföye eklendi.");
-  renderPortfolio();
+ let name="",qty=0,buy=0;
+ if(type==="BIST"){name=document.getElementById("stockName").value.trim().toUpperCase();qty=number(document.getElementById("stockQty").value);buy=number(document.getElementById("stockBuy").value)}
+ if(type==="FON"){name=document.getElementById("fundName").value.trim().toUpperCase();qty=number(document.getElementById("fundQty").value);buy=number(document.getElementById("fundBuy").value)}
+ if(type==="DÖVİZ / METAL"){name=document.getElementById("currencyName").value;qty=number(document.getElementById("currencyQty").value);buy=number(document.getElementById("currencyBuy").value)}
+ if(!name||qty<=0||buy<=0){alert("Lütfen tüm alanları doğru şekilde doldur.");return}
+ const d=getPortfolio();d.push({id:Date.now(),type,name,quantity:qty,buyPrice:buy,currentPrice:buy,currentValue:qty*buy});savePortfolio(d);alert("Portföye eklendi.");renderPortfolio();
 }
-
 function addProperty(type){
-  const isLand=type==="ARSA";
-  const name=document.getElementById(isLand?"landName":"homeName").value.trim();
-  const cost=number(document.getElementById(isLand?"landCost":"homeCost").value);
-  const current=number(document.getElementById(isLand?"landCurrent":"homeCurrent").value);
-  const area=isLand?number(document.getElementById("landArea").value):0;
-  const rent=isLand?0:number(document.getElementById("homeRent").value);
-
-  if(!name||cost<=0){
-    alert("Lütfen isim ve alış bedeli gir.");
-    return;
-  }
-
-  const data=getPortfolio();
-  data.push({
-    id:Date.now(),
-    type,
-    name,
-    quantity:1,
-    buyPrice:cost,
-    currentPrice:current>0?current:cost,
-    currentValue:current>0?current:cost,
-    area,
-    rent
-  });
-  savePortfolio(data);
-  alert("Gayrimenkul portföye eklendi.");
-  renderPortfolio();
+ const land=type==="ARSA",name=document.getElementById(land?"landName":"homeName").value.trim(),cost=number(document.getElementById(land?"landCost":"homeCost").value),current=number(document.getElementById(land?"landCurrent":"homeCurrent").value),area=land?number(document.getElementById("landArea").value):0,rent=land?0:number(document.getElementById("homeRent").value);
+ if(!name||cost<=0){alert("Lütfen isim ve alış bedeli gir.");return}
+ const d=getPortfolio();d.push({id:Date.now(),type,name,quantity:1,buyPrice:cost,currentPrice:current||cost,currentValue:current||cost,area,rent});savePortfolio(d);alert("Gayrimenkul portföye eklendi.");renderPortfolio();
 }
-
 function renderPortfolio(){
-  const data=getPortfolio();
-  const rows=document.getElementById("portfolioRows");
-  const empty=document.getElementById("portfolioEmpty");
-
-  rows.innerHTML="";
-  empty.style.display=data.length?"none":"block";
-
-  let totalCost=0,totalCurrent=0;
-
-  data.forEach(item=>{
-    const cost=item.type==="ARSA"||item.type==="KONUT"
-      ?item.buyPrice:item.quantity*item.buyPrice;
-    const current=item.currentValue??(item.quantity*item.currentPrice);
-    totalCost+=cost;
-    totalCurrent+=current;
-
-    const tr=document.createElement("tr");
-    const cells=[
-      item.name,
-      item.type,
-      money(cost),
-      money(current)
-    ];
-    cells.forEach(value=>{
-      const td=document.createElement("td");
-      td.textContent=value;
-      tr.appendChild(td);
-    });
-
-    const action=document.createElement("td");
-    const del=document.createElement("button");
-    del.className="danger small";
-    del.textContent="Sil";
-    del.onclick=()=>deleteAsset(item.id);
-    action.appendChild(del);
-    tr.appendChild(action);
-    rows.appendChild(tr);
-  });
-
-  const profit=totalCurrent-totalCost;
-  document.getElementById("totalCost").textContent=money(totalCost);
-  document.getElementById("totalCurrent").textContent=money(totalCurrent);
-  document.getElementById("totalProfit").textContent=money(profit);
-  document.getElementById("totalProfit").className="price "+(profit>=0?"green":"red");
-  document.getElementById("totalReturn").textContent=
-    "%"+(totalCost>0?(profit/totalCost*100).toFixed(2):"0");
+ const d=getPortfolio(),rows=document.getElementById("portfolioRows"),empty=document.getElementById("portfolioEmpty");rows.innerHTML="";empty.style.display=d.length?"none":"block";
+ let cost=0,current=0;
+ d.forEach(i=>{
+  const c=i.type==="ARSA"||i.type==="KONUT"?i.buyPrice:i.quantity*i.buyPrice,cur=i.currentValue??i.quantity*i.currentPrice;cost+=c;current+=cur;
+  const tr=document.createElement("tr");
+  [i.name,i.type,money(c),money(cur)].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td)});
+  const td=document.createElement("td"),b=document.createElement("button");b.className="danger small";b.textContent="Sil";b.onclick=()=>deleteAsset(i.id);td.appendChild(b);tr.appendChild(td);rows.appendChild(tr);
+ });
+ const p=current-cost;
+ document.getElementById("totalCost").textContent=money(cost);document.getElementById("totalCurrent").textContent=money(current);
+ document.getElementById("totalProfit").textContent=money(p);document.getElementById("totalProfit").className="price "+(p>=0?"green":"red");
+ document.getElementById("totalReturn").textContent="%"+(cost>0?(p/cost*100).toFixed(2):"0");
 }
-
-function deleteAsset(id){
-  if(!confirm("Bu varlığı portföyden silmek istiyor musun?"))return;
-  savePortfolio(getPortfolio().filter(item=>item.id!==id));
-  renderPortfolio();
-}
-
+function deleteAsset(id){if(!confirm("Bu varlığı portföyden silmek istiyor musun?"))return;savePortfolio(getPortfolio().filter(i=>i.id!==id));renderPortfolio()}
 function exportPortfolio(){
-  const data=getPortfolio();
-  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");
-  a.href=url;
-  a.download="vestra-portfoy.json";
-  a.click();
-  URL.revokeObjectURL(url);
+ const blob=new Blob([JSON.stringify(getPortfolio(),null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="vestra-portfoy.json";a.click();URL.revokeObjectURL(url);
 }
-
 async function getStock(){
-  const symbol=document.getElementById("stockSymbol").value.trim().toUpperCase();
-  const result=document.getElementById("stockResult");
-  if(!symbol){
-    alert("Hisse kodu gir.");
-    return;
-  }
-  result.style.display="block";
-  result.textContent="Hisse verisi sorgulanıyor...";
-
-  try{
-    const response=await fetch("/api/stock?symbol="+encodeURIComponent(symbol),{cache:"no-store"});
-    if(!response.ok) throw new Error("Hisse veri servisi şu anda yanıt vermiyor.");
-    const data=await response.json();
-
-    const price=getValue(data.price??data.regularMarketPrice??data.currentPrice);
-    if(price===null) throw new Error("Bu hisse için geçerli fiyat verisi bulunamadı.");
-
-    result.innerHTML=`
-      <div class="sub">${symbol} · Alınan son fiyat</div>
-      <strong>${money(price)}</strong>
-      <div class="sub" style="margin-top:8px">Kaynak verisinin zamanı ve gecikmesi değişebilir.</div>`;
-  }catch(error){
-    result.textContent=error.message+" Backend bağlantısı veya veri kaynağı kontrol edilmeli.";
-  }
+ const s=document.getElementById("stockSymbol").value.trim().toUpperCase(),out=document.getElementById("stockResult");
+ if(!s){alert("Hisse kodu gir.");return}
+ out.style.display="block";out.textContent="Hisse verisi sorgulanıyor...";
+ try{
+  const r=await fetch("/api/stock?symbol="+encodeURIComponent(s),{cache:"no-store"});if(!r.ok)throw new Error("Hisse veri servisi yanıt vermiyor.");
+  const d=await r.json(),p=getValue(d.price??d.regularMarketPrice??d.currentPrice);if(p===null)throw new Error("Geçerli hisse fiyatı bulunamadı.");
+  out.innerHTML=`<div class="sub">${s} · Alınan son fiyat</div><strong>${money(p)}</strong><div class="sub">Kaynak verisinin zamanı ve gecikmesi değişebilir.</div>`;
+ }catch(e){out.textContent=e.message+" Backend bağlantısı veya veri kaynağı kontrol edilmeli."}
 }
-
-async function refreshAll(){
-  await loadMarket();
-  renderPortfolio();
-}
-
-calculate();
-renderPortfolio();
-loadMarket();
-
-if("serviceWorker" in navigator){
-  window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("/sw.js").catch(()=>{});
-  });
-}
+async function refreshAll(){await loadMarket();renderPortfolio()}
+calculate();renderPortfolio();loadMarket();
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}))}
 </script>
-
 </body>
 </html>
